@@ -1,6 +1,6 @@
 // One place for the details that appear across the site. Fill in the TODOs.
 export const site = {
-  name: 'Aryan',
+  name: 'Aryan Dalvi',
   headline: 'Computer Science and Mathematics at NUS. Former SCDF Fire & Rescue Officer. I build AI-assisted tools that take manual work off people.',
   location: 'Singapore',
   email: '', // TODO: add a public contact email if you want one shown

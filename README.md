@@ -1,4 +1,4 @@
-# Aryan
+# Aryan Dalvi
 
 My personal site: a story told through projects, interests and photos.
 
