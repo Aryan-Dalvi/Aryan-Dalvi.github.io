@@ -1,7 +1,7 @@
 ---
 title: "TableTop"
 tagline: "A projector that turns a study table into a touch-driven to-do board."
-chapter: 02-my-corner
+chapter: 03-campus
 date: 2026-12-05
 spark: "TODO: what about your desk setup made you want this?"
 stack: ["Python", "JavaScript", "iPhone"]

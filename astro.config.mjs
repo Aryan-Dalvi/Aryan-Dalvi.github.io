@@ -2,9 +2,13 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// SITE_URL is set at deploy time (e.g. https://aryandalvi.com or https://leportfolio.<account>.workers.dev).
+// On GitHub Pages the deploy workflow sets these from actions/configure-pages:
+//   SITE_URL  = https://aryan-dalvi.github.io
+//   BASE_PATH = /LePortfolio  (or "/" if the repo is renamed to Aryan-Dalvi.github.io)
 export default defineConfig({
   site: process.env.SITE_URL ?? 'http://localhost:4321',
+  base: process.env.BASE_PATH || '/',
+  trailingSlash: 'ignore',
   integrations: [sitemap()],
   compressHTML: true,
 });

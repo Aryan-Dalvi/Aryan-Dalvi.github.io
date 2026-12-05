@@ -1,7 +1,7 @@
 ---
 title: "AISoc Researcher"
 tagline: "A forkable harness for AI-assisted research that keeps the human in charge."
-chapter: 01-community
+chapter: 03-campus
 date: 2026-10-01
 spark: "TODO: who was this built for, and what went wrong without it?"
 stack: ["Python", "Claude"]

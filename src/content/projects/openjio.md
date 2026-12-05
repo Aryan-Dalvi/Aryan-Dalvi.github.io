@@ -1,7 +1,7 @@
 ---
 title: "OpenJio (ReannBot)"
 tagline: "A Telegram bot that finds when a whole hall block is free and runs the outing RSVP."
-chapter: 02-my-corner
+chapter: 03-campus
 date: 2026-08-27
 spark: "Organising an open jio in a Temasek Hall block meant chasing everyone's timetable by hand."
 impact: "TODO: how many people in the block use it?"

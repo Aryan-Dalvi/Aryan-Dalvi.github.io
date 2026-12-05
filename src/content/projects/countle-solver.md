@@ -1,7 +1,7 @@
 ---
 title: "Countle Solver"
 tagline: "Solves Countdown-style number puzzles such as Countle."
-chapter: 01-community
+chapter: 03-campus
 date: 2025-12-19
 spark: "TODO: why did you build this?"
 stack: []

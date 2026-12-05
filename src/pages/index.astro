@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -12,7 +13,7 @@ const rendered = await Promise.all(story.map(async (s) => ({ ...s, Content: (awa
   <section aria-labelledby="intro">
     <h1 id="intro">{site.name}</h1>
     <p>{site.headline}</p>
-    <p><a href="/resume/">Resume</a> · <a href="/projects/">All projects</a></p>
+    <p><a href={url('/resume/')}>Resume</a> · <a href={url('/projects/')}>All projects</a></p>
   </section>
 
   {rendered.map(({ chapter, projects, interests, Content }, i) => (

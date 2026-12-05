@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import fs from 'node:fs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
@@ -9,9 +10,9 @@ const hasPdf = fs.existsSync(new URL('../../public/resume.pdf', import.meta.url)
   <h1>Resume</h1>
   {hasPdf ? (
     <>
-      <p><a href={site.resumePath} download>Download PDF</a></p>
-      <object data={site.resumePath} type="application/pdf" width="100%" height="900" aria-label="Resume PDF">
-        <p>Your browser can't show PDFs inline. <a href={site.resumePath}>Open the resume</a>.</p>
+      <p><a href={url(site.resumePath)} download>Download PDF</a></p>
+      <object data={url(site.resumePath)} type="application/pdf" width="100%" height="900" aria-label="Resume PDF">
+        <p>Your browser can't show PDFs inline. <a href={url(site.resumePath)}>Open the resume</a>.</p>
       </object>
     </>
   ) : (
