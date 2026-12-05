@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const { title, tagline, date, cover, stack } = project.data;
+---
+<article class="card">
+  {cover && <Image src={cover} alt="" width={640} />}
+  <h3><a href={`/projects/${project.id}/`}>{title}</a></h3>
+  <p>{tagline}</p>
+  <p class="muted">
+    <time datetime={date.toISOString()}>{date.toLocaleDateString('en-SG', { month: 'short', year: 'numeric' })}</time>
+    {stack.length > 0 && <> · {stack.slice(0, 4).join(', ')}</>}
+  </p>
+</article>

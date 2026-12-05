@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects } from '../../lib/content';
+
+const projects = await getProjects();
+---
+<BaseLayout title="Projects" description="Everything I've built, newest first.">
+  <h1>Projects</h1>
+  <ul class="card-list">
+    {projects.map((p) => <li><ProjectCard project={p} /></li>)}
+  </ul>
+</BaseLayout>

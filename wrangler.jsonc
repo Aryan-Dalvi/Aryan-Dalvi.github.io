@@ -1,0 +1,13 @@
+{
+  // Cloudflare Workers static-asset hosting. Not deployed yet: waiting on the hosting decision.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "leportfolio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true
+  // After buying a domain, add:
+  // "routes": [{ "pattern": "yourdomain.com", "custom_domain": true }]
+}

@@ -1,0 +1,18 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const interests = (await getCollection('interests')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(interests.map(async (i) => ({ i, Content: (await render(i)).Content })));
+---
+<BaseLayout title="Interests" description="What I care about outside of code.">
+  <h1>Interests</h1>
+  {rendered.length === 0 && <p class="muted">Coming soon.</p>}
+  {rendered.map(({ i, Content }) => (
+    <section class="chapter">
+      <h2>{i.data.title}</h2>
+      <p>{i.data.blurb}</p>
+      <Content />
+    </section>
+  ))}
+</BaseLayout>

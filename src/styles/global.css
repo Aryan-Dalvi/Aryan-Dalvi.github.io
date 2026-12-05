@@ -1,0 +1,30 @@
+/*
+ * Deliberately plain. The visual design is still being chosen, so everything
+ * themeable is a CSS variable here; swap these (or the whole file) for the final UI.
+ */
+:root {
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: var(--font-body);
+  --color-bg: #ffffff;
+  --color-text: #1a1a1a;
+  --color-muted: #666666;
+  --color-accent: #2f5bea;
+  --color-border: #e5e5e5;
+  --space: 1rem;
+  --measure: 72ch;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-body); color: var(--color-text); background: var(--color-bg); line-height: 1.6; }
+main, header, footer { max-width: var(--measure); margin: 0 auto; padding: var(--space); }
+h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
+a { color: var(--color-accent); }
+img { max-width: 100%; height: auto; }
+.muted { color: var(--color-muted); }
+.site-nav ul { display: flex; flex-wrap: wrap; gap: var(--space); list-style: none; padding: 0; }
+.chapter { border-top: 1px solid var(--color-border); padding-top: var(--space); margin-top: calc(var(--space) * 3); }
+.card-list { list-style: none; padding: 0; display: grid; gap: var(--space); }
+.card { border: 1px solid var(--color-border); padding: var(--space); border-radius: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; font-size: .875rem; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space); }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: var(--space); top: var(--space); }
