@@ -34,9 +34,7 @@ GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `main`
 
 - In the repo's Settings > Pages, set Source to **GitHub Actions** (one time).
 - Pages on a private repo needs GitHub Pro (free with the GitHub Student Developer Pack), or make the repo public.
-- With this repo name the site is at `https://aryan-dalvi.github.io/LePortfolio/`. Rename the repo to
-  `Aryan-Dalvi.github.io` to serve it at `https://aryan-dalvi.github.io/` instead; nothing else changes,
-  because links use the base path the workflow detects.
+- The repo is named `Aryan-Dalvi.github.io`, so the site is served at the root: https://aryan-dalvi.github.io/
 - A custom domain can be added later in Settings > Pages without changing any code.
 
 Always link internal pages with `url('/path/')` from `src/lib/url.ts` so they work under a base path.
