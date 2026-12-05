@@ -1,6 +1,6 @@
-# LePortfolio
+# Aryan
 
-Aryan's personal portfolio: a story told through projects, interests and photos.
+My personal site: a story told through projects, interests and photos.
 
 Built with [Astro](https://astro.build/) as a fully static site. The look is intentionally
 bare for now; all styling lives in `src/styles/global.css` so the final design can replace it.
