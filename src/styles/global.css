@@ -26,8 +26,8 @@
 
   /* The background cloud: light ground, slate mid-tone, navy core. */
   --blob-bg: #c8ccd4;
-  --blob-mid: #969daa;
-  --blob-deep: #24344e;
+  --blob-mid: #98acd0;
+  --blob-deep: #4a6390;
 
   /* Design width, design unit, and a text unit that stops shrinking below a 1512px design width. */
   --dw: min(100vw, calc(100vh * 16 / 9));
@@ -215,8 +215,8 @@ ul {
   z-index: -1;
   /* Shown until the shader's first frame, and for good where WebGL is missing. */
   background:
-    radial-gradient(40% 45% at 85% 35%, rgb(150 157 170 / 0.9), transparent 70%),
-    radial-gradient(35% 40% at 15% 75%, rgb(120 130 150 / 0.7), transparent 70%),
+    radial-gradient(40% 45% at 85% 35%, rgb(152 172 208 / 0.9), transparent 70%),
+    radial-gradient(35% 40% at 15% 75%, rgb(121 143 182 / 0.7), transparent 70%),
     var(--blob-bg);
   pointer-events: none;
   view-transition-name: backdrop;
