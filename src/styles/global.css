@@ -987,6 +987,7 @@ ul {
 .hero__base {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
+  padding-top: 20px;
 }
 
 .hero__scroll {

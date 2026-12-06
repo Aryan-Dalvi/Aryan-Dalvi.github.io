@@ -27,8 +27,7 @@ const [projects, story, interests] = await Promise.all([
     </div>
     <div class="hero__base label">
       <span>{site.location}</span>
-      <a class="hero__scroll" href="#work" data-cursor="See work">
-        <span>Scroll to see {projects.length} projects</span>
+      <a class="hero__scroll" href="#work" data-cursor="See work" aria-label={`Scroll to see ${projects.length} projects`}>
         <span class="hero__mouse" aria-hidden="true"><span></span></span>
       </a>
       <span aria-hidden="true"></span>
