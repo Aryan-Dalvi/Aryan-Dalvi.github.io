@@ -1,7 +1,7 @@
 ---
 /*
- * The contact footer: one screen that just says "Let's chat", with "chat" underlined and linking to
- * email. Moving the pointer across "chat" sends envelopes flying out (scripts/envelopes.ts).
+ * The contact footer: one screen that just says "Let's chat", with an envelope and "chat" underlined
+ * together as one email link. Moving the pointer across any of it sends envelopes flying out (scripts/envelopes.ts).
  * The other ways to reach Aryan sit bottom left; the copyright and the music credit bottom right.
  */
 import { url } from '../lib/url';
@@ -12,11 +12,11 @@ const mail = site.email ? `mailto:${site.email}` : undefined;
 ---
 <footer class="footer" id="contact" tabindex="-1" aria-labelledby="contact-title">
   <h2 id="contact-title" class="footer__chat">
-    Let’s <a class="footer__envelope" href={mail} tabindex="-1" aria-hidden="true" data-cursor="Email me"
-      ><svg viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"
-        ><rect class="footer__envelope-body" x="2" y="2" width="44" height="30" rx="2"></rect
-        ><path class="footer__envelope-flap" d="M3 3l21 16L45 3"></path></svg
-      ></a> <a class="footer__chat-link" href={mail} data-envelopes data-cursor="Email me">chat</a>!
+    Let’s <a class="footer__chat-link" href={mail} data-envelopes data-cursor="Email me"
+      ><span class="footer__envelope" aria-hidden="true"
+        ><svg viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"
+          ><rect x="2" y="2" width="44" height="30" rx="2"></rect><path d="M3 3l21 16L45 3"></path></svg
+      ></span>chat</a>!
   </h2>
   <div class="footer__base">
     <ul class="footer__links" aria-label="Other ways to reach me">

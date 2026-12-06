@@ -1083,12 +1083,12 @@ ul {
   color: var(--on-accent);
 }
 
-/* Footer: a line-drawn envelope before "chat"; it lifts and tilts when you point at the line. */
+/* Footer: a line-drawn envelope inside the "chat" link, under the same underline; it tilts on hover. */
 .footer__envelope {
   display: inline-block;
   width: 0.62em;
   vertical-align: 0.02em;
-  margin-right: 0.04em;
+  margin-right: 0.24em;
 }
 
 .footer__envelope svg {
@@ -1101,7 +1101,8 @@ ul {
   transition: transform 0.5s var(--ease-out);
 }
 
-.footer__chat:hover .footer__envelope svg {
+.footer__chat-link:hover .footer__envelope svg,
+.footer__chat-link:focus-visible .footer__envelope svg {
   transform: translateY(-0.08em) rotate(-8deg);
 }
 
