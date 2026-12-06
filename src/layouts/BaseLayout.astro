@@ -3,6 +3,7 @@ import '@fontsource-variable/inter-tight';
 import interLatin from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
+import Backdrop from '../components/Backdrop.astro';
 import Nav from '../components/Nav.astro';
 import Menu from '../components/Menu.astro';
 import Footer from '../components/Footer.astro';
@@ -26,7 +27,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#200000" />
+    <meta name="theme-color" content="#c8ccd4" />
     <meta name="color-scheme" content="dark" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
@@ -40,6 +41,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
+    <Backdrop />
     <Nav />
     <div class="page" data-page>
       <main id="main" tabindex="-1">
@@ -51,6 +53,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <Cursor />
     {music && <audio data-sound src={url(music.src)} preload="none" loop transition:persist="music" />}
     <script>
+      import { initBlob } from '../scripts/blob';
       import { initCursor } from '../scripts/cursor';
       import { initNav } from '../scripts/nav';
       import { initSound } from '../scripts/sound';
@@ -58,6 +61,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       import { initCoverTrackers } from '../scripts/tracker';
 
       // The nav, menu, cursor and music player persist across pages, so they start once.
+      initBlob();
       initCursor();
       initNav();
       initSound();

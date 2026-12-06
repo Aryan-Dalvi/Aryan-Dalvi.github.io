@@ -42,8 +42,8 @@ const BAND = 0.22; // width of the mosaic band in the wipe, as a share of the di
 const REVEAL_MS = 650;
 const IMAGE_W = 1600; // coordinates in labels are reported in cover pixels
 const IMAGE_H = 1000;
-const ACCENT = '#fff36e';
-const RED = '#e3330f';
+const ACCENT = '#e7e4df';
+const RED = '#9bb0d0';
 const FONT = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);

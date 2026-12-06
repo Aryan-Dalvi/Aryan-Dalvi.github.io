@@ -1,26 +1,33 @@
 /*
  * Aryan Dalvi: global styles.
- * Dark only. Palette and type scale follow skshi.xyz: sizes are measured in units of the
+ * Palette after federicopian.com's Darko Bratina page: light slate grey with a drifting navy cloud
+ * (see Backdrop.astro and scripts/blob.ts), near-black text and navy as the one accent.
+ * Type scale follows skshi.xyz: sizes are measured in units of the
  * "design width" (the viewport, capped at 16:9) divided by 2792, so the layout scales as one piece.
  */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #200000;
-  --card: #140000;
-  --panel: #160200;
-  --black: #000;
-  --ink: #fff;
-  --ink-70: rgb(255 255 255 / 0.7);
-  --ink-quiet: rgb(255 255 255 / 0.55);
-  --ink-faint: rgb(255 255 255 / 0.05);
-  --line: rgb(255 255 255 / 0.14);
-  --accent: #fff36e;
-  --accent-50: rgb(255 243 110 / 0.5);
-  --on-accent: #000;
-  --red: #e3330f;
-  --grid-line: rgb(227 51 15 / 0.3);
+  --bg: #c8ccd4;
+  --card: rgb(255 255 255 / 0.22);
+  --panel: rgb(255 255 255 / 0.32);
+  --black: #17191a;
+  --ink: #17191a;
+  --ink-70: rgb(23 25 26 / 0.78);
+  --ink-quiet: #34373b;
+  --ink-faint: rgb(23 25 26 / 0.05);
+  --line: rgb(23 25 26 / 0.2);
+  --accent: #24344e;
+  --accent-50: rgb(36 52 78 / 0.5);
+  --on-accent: #e7e4df;
+  --red: #5d6f8f;
+  --grid-line: rgb(36 52 78 / 0.25);
+
+  /* The background cloud: light ground, slate mid-tone, navy core. */
+  --blob-bg: #c8ccd4;
+  --blob-mid: #969daa;
+  --blob-deep: #24344e;
 
   /* Design width, design unit, and a text unit that stops shrinking below a 1512px design width. */
   --dw: min(100vw, calc(100vh * 16 / 9));
@@ -51,11 +58,12 @@
 }
 
 html {
-  /* Black shows behind the page only while the menu slides it away. */
-  background: var(--black);
+  background: var(--bg);
   color: var(--ink);
   scrollbar-gutter: stable;
-  scrollbar-color: rgb(255 255 255 / 0.25) var(--bg);
+  scrollbar-color: rgb(23 25 26 / 0.3) var(--bg);
+  /* When the menu closes, stay dark until the page has slid back over. */
+  transition: background-color 0s var(--menu-time);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -202,9 +210,40 @@ ul {
 
 /* ---------- Page shell ---------- */
 
+/* ---------- Moving background ---------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  /* Shown until the shader's first frame, and for good where WebGL is missing. */
+  background:
+    radial-gradient(40% 45% at 85% 35%, rgb(150 157 170 / 0.9), transparent 70%),
+    radial-gradient(35% 40% at 15% 75%, rgb(120 130 150 / 0.7), transparent 70%),
+    var(--blob-bg);
+  transition: transform var(--menu-time) var(--ease);
+  pointer-events: none;
+  view-transition-name: backdrop;
+}
+
+.backdrop canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.backdrop canvas.is-drawn {
+  opacity: 1;
+}
+
+html.menu-open .backdrop {
+  transform: translate3d(28vw, 100vh, 0);
+}
+
 .page {
   position: relative;
-  background: var(--bg);
   min-height: 100vh;
   transition: transform var(--menu-time) var(--ease);
 }
@@ -248,7 +287,8 @@ ul {
   position: absolute;
   inset: 0 0 -24px 0;
   z-index: -1;
-  background: linear-gradient(var(--bg) 45%, rgb(32 0 0 / 0));
+  /* Fades out text scrolling under the bar. Light enough at the bottom that the cloud shows through. */
+  background: linear-gradient(rgb(200 204 212 / 0.9) 45%, rgb(200 204 212 / 0));
   pointer-events: none;
   transition: opacity 0.3s 0.5s; /* back only once the menu has gone */
 }
@@ -356,6 +396,9 @@ html.menu-open .nav__links {
 /* ---------- Diagonal full-screen menu ---------- */
 
 html.menu-open {
+  /* Dark shows behind the page only while the menu slides it away. */
+  background: var(--black);
+  transition-delay: 0s;
   overflow: hidden;
 }
 
@@ -497,7 +540,7 @@ html.menu-open .menu__aside > * {
 }
 
 html.menu-open .cursor {
-  background: var(--black);
+  background: var(--on-accent);
   color: var(--accent);
 }
 
@@ -591,7 +634,7 @@ html.menu-open .cursor {
   gap: 0 12px;
   padding: min(1.15vh, 11px) 0;
   border-top: 1px solid var(--line);
-  color: var(--ink-quiet);
+  color: var(--ink-70);
   transition: color 0.25s;
 }
 
@@ -1005,6 +1048,20 @@ html.menu-open .cursor {
   animation-timing-function: var(--ease-out);
 }
 
+/* The cloud carries on underneath while pages swap above it. */
+::view-transition-group(backdrop) {
+  z-index: -1;
+  animation: none;
+}
+
+::view-transition-old(backdrop) {
+  display: none;
+}
+
+::view-transition-new(backdrop) {
+  animation: none;
+}
+
 @keyframes page-out {
   to {
     opacity: 0;
@@ -1123,7 +1180,8 @@ html.menu-open .cursor {
     scroll-behavior: auto !important;
   }
 
-  html.menu-open .page {
+  html.menu-open .page,
+  html.menu-open .backdrop {
     transform: none;
   }
 

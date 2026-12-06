@@ -10,13 +10,13 @@ const W = 1600;
 const H = 1000;
 const OUT = new URL('../src/assets/covers/', import.meta.url);
 const C = {
-  bg: '#200000',
-  card: '#140000',
-  panel: '#160200',
-  black: '#000000',
+  bg: '#24344e',
+  card: '#1b2840',
+  panel: '#2c3e5c',
+  black: '#121a29',
   ink: '#ffffff',
-  accent: '#fff36e',
-  red: '#e3330f',
+  accent: '#e7e4df',
+  red: '#9bb0d0',
 };
 
 // Small deterministic random generator so covers are stable between runs.
@@ -128,7 +128,7 @@ const covers = {
     const cols = 14, rows = 5, cell = 84, gap = 8;
     const x0 = (W - cols * (cell + gap) + gap) / 2, y0 = (H - rows * (cell + gap) + gap) / 2;
     const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-    const stops = [[42, 5, 5], [227, 51, 15], [255, 243, 110]];
+    const stops = [[18, 26, 41], [93, 111, 143], [231, 228, 223]];
     let best = { v: -1 }, body = gridLines(50, '#fff', 0.03);
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
