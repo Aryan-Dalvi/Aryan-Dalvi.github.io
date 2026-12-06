@@ -57,6 +57,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       import { initSound } from '../scripts/sound';
       import { initWork } from '../scripts/work';
       import { initEnvelopes } from '../scripts/envelopes';
+      import { initSnaps } from '../scripts/snaps';
 
       // The nav, cursor and music player persist across pages, so they start once.
       initBlob();
@@ -73,6 +74,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       document.addEventListener('astro:page-load', () => {
         teardown();
         cleanups.push(initEnvelopes());
+        cleanups.push(initSnaps());
         const work = initWork();
         if (work) cleanups.push(work);
       });
