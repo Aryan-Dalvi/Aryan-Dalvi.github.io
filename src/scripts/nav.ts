@@ -1,6 +1,6 @@
 /**
  * Navigation behaviour:
- * - Same-page links (#work, #contact, the contents list...) scroll smoothly instead of jumping.
+ * - Same-page links (#work, #contact...) scroll smoothly instead of jumping.
  * - The top bar marks the page you are on.
  */
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');

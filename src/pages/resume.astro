@@ -8,7 +8,7 @@ import { site } from '../data/site';
 // Checked from the project root: import.meta.url points into the build output once bundled.
 const hasPdf = fs.existsSync(join(process.cwd(), 'public', site.resumePath));
 ---
-<BaseLayout title="Resume" description={`Resume of ${site.name}.`} contents={[{ id: 'resume', label: 'Resume' }]}>
+<BaseLayout title="Resume" description={`Resume of ${site.name}.`}>
   <header class="resume__head" id="resume" tabindex="-1">
     <div>
       <p class="label">Updated {site.resumeUpdated}</p>

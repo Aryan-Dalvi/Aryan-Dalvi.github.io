@@ -29,16 +29,8 @@ const d = project.data;
 const chapter = await getEntry(d.chapter);
 const { Content } = await render(project);
 const hasBody = Boolean(project.body?.trim());
-const contents = [
-  { id: 'overview', label: 'Overview' },
-  ...(d.spark ? [{ id: 'spark', label: 'The spark' }] : []),
-  ...(hasBody ? [{ id: 'what', label: 'What it does' }] : []),
-  ...(d.impact ? [{ id: 'impact', label: 'Impact' }] : []),
-  ...(chapter ? [{ id: 'chapter', label: 'On the path' }] : []),
-  ...(next.id !== project.id ? [{ id: 'next', label: 'Next project' }] : []),
-];
 ---
-<BaseLayout title={d.title} description={d.tagline} contents={contents}>
+<BaseLayout title={d.title} description={d.tagline}>
   <article>
     <header class="project__head" id="overview" tabindex="-1">
       <p class="project__crumbs label">

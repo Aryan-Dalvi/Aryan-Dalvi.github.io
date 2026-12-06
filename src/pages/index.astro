@@ -11,14 +11,8 @@ const [projects, story, interests] = await Promise.all([
   getStory(),
   getCollection('interests').then((all) => all.sort((a, b) => a.data.order - b.data.order)),
 ]);
-const contents = [
-  { id: 'intro', label: 'Intro' },
-  { id: 'work', label: 'Work' },
-  { id: 'path', label: 'Path' },
-  ...(interests.length > 0 ? [{ id: 'outside', label: 'Outside work' }] : []),
-];
 ---
-<BaseLayout contents={contents}>
+<BaseLayout>
   <section class="hero" id="intro" tabindex="-1" aria-labelledby="hero-title">
     <h1 id="hero-title" class="display">{site.hero.statement}</h1>
     <div class="hero__foot">

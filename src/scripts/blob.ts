@@ -87,7 +87,7 @@ export function initBlob(): void {
   const uPointer = u('uPointer');
   const css = getComputedStyle(document.documentElement);
   const tone = (name: string, fallback: string) => rgb(css.getPropertyValue(name).trim() || fallback);
-  gl.uniform3fv(u('uBg'), tone('--blob-bg', '#c8ccd4'));
+  gl.uniform3fv(u('uBg'), tone('--blob-bg', '#d3d7de'));
   gl.uniform3fv(u('uMid'), tone('--blob-mid', '#969daa'));
   gl.uniform3fv(u('uDeep'), tone('--blob-deep', '#24344e'));
 
