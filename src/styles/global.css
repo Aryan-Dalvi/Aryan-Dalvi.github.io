@@ -693,36 +693,102 @@ ul {
 /* ---------- Footer / contact ---------- */
 
 .footer {
+  position: relative;
+  min-height: 100vh;
   display: grid;
-  gap: calc(70 * var(--u) + 20px);
-  padding: calc(160 * var(--u) + 40px) var(--pad) 28px;
-  background: var(--card);
+  grid-template-rows: 1fr auto;
+  padding: var(--nav-h) var(--pad) 28px;
 }
 
-.footer__line {
-  max-width: 13em;
+/* "Let's chat": one big line in the hero's type, centred in the screen. */
+.footer__chat {
+  align-self: center;
+  justify-self: center;
+  font-size: var(--fs-huge);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-align: center;
 }
 
-.footer__email {
-  justify-self: start;
-  font-size: var(--fs-title);
-  color: var(--accent);
+/* The underline is two lines: on hover the first slides away to the right and the second draws in
+   from the left a moment later; leaving the word plays it back the other way. */
+.footer__chat-link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.06em;
 }
 
-.footer__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 36px;
-  font-size: var(--fs-quote);
+.footer__chat-link::before,
+.footer__chat-link::after {
+  content: '';
+  position: absolute;
+  left: 0.02em;
+  right: 0.02em;
+  bottom: -0.02em;
+  height: max(0.045em, 3px);
+  background: currentColor;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.footer__chat-link::before {
+  transform-origin: 0 50%;
+  transition-delay: 0.2s;
+}
+
+.footer__chat-link::after {
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+}
+
+.footer__chat-link:hover::before,
+.footer__chat-link:focus-visible::before {
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition-delay: 0s;
+}
+
+.footer__chat-link:hover::after,
+.footer__chat-link:focus-visible::after {
+  transform: none;
+  transform-origin: 0 50%;
+  transition-delay: 0.2s;
+}
+
+.footer__chat-link:focus-visible {
+  outline: none;
 }
 
 .footer__base {
   display: flex;
   justify-content: space-between;
+  align-items: end;
   flex-wrap: wrap;
-  gap: 12px 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
+  gap: 12px 32px;
+  font-size: var(--fs-small);
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+.footer__credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  color: var(--ink-quiet);
+}
+
+/* The envelopes fly over the whole screen and never catch the pointer. */
+.envelopes {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* ---------- Project page ---------- */
