@@ -1,6 +1,7 @@
 /**
- * Background music, on by default. Browsers only let a page play sound after the visitor
- * clicks, taps or presses a key, so the music fades in on their first interaction anywhere.
+ * Background music, on by default. Most browsers only let a page play sound after the visitor
+ * clicks, taps or presses a key (scrolling does not count), so until then the button reads
+ * "Play", and the music fades in on their first interaction anywhere.
  * The button mutes it: the music fades out over about a second and a half while the little
  * soundwave beside the label slowly flattens, and unmuting brings both back up.
  * The <audio> element persists across page changes, so the music carries on between pages,
@@ -40,63 +41,70 @@ export function initSound(): void {
   }
   let on = saved !== 'off';
 
-  /* ---------- volume: a Web Audio gain node where possible, so fades also work on iOS ---------- */
-  let ctx: AudioContext | null = null;
-  let gain: GainNode | null = null;
+  /* ---------- volume ----------
+   * Fades use the element's own volume. An earlier version routed the sound through Web Audio,
+   * but when the browser suspended that audio graph (after sleep, a headphone switch, or a
+   * gesture the browser did not count) the element kept "playing" in silence while the button
+   * said the music was on. iOS ignores element volume, so there the music simply starts and stops.
+   */
+  const fadeable = (() => {
+    const v = audio.volume;
+    audio.volume = 0.5;
+    const ok = audio.volume === 0.5;
+    audio.volume = v;
+    return ok;
+  })();
   let fade = 0;
   let pauseTimer = 0;
 
-  const graph = () => {
-    if (ctx || !('AudioContext' in window)) return;
-    try {
-      ctx = new AudioContext();
-      gain = ctx.createGain();
-      gain.gain.value = 0;
-      ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination);
-      audio.volume = 1;
-    } catch {
-      ctx = null;
-      gain = null;
-    }
-  };
-
-  const level = (to: number, ms: number) => {
-    if (ctx && gain) {
-      const now = ctx.currentTime;
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setValueAtTime(gain.gain.value, now);
-      gain.gain.linearRampToValueAtTime(to, now + ms / 1000);
+  const level = (to: number, ms: number, done?: () => void) => {
+    cancelAnimationFrame(fade);
+    if (!fadeable || still.matches) {
+      if (fadeable) audio.volume = to;
+      done?.();
       return;
     }
-    cancelAnimationFrame(fade);
     const from = audio.volume;
     const t0 = performance.now();
     const step = (t: number) => {
       const p = Math.min(1, (t - t0) / ms);
       audio.volume = from + (to - from) * p;
       if (p < 1) fade = requestAnimationFrame(step);
+      else done?.();
     };
     fade = requestAnimationFrame(step);
   };
 
-  const start = async (): Promise<boolean> => {
+  /** Starts the music. Must be called straight from the click or key press, with no await before play(). */
+  const start = () => {
     clearTimeout(pauseTimer);
-    graph();
-    if (!gain && audio.paused) audio.volume = 0;
+    cancelAnimationFrame(fade); // a fade-out still running must not pause the music we are starting
+    if (audio.paused && fadeable) audio.volume = 0;
+    let attempt: Promise<void> | undefined;
     try {
-      await ctx?.resume();
-      await audio.play();
+      attempt = audio.play();
     } catch {
-      return false; // no user interaction yet; the next one tries again
+      attempt = Promise.reject();
     }
-    if (on) level(VOLUME, FADE_IN);
-    return true;
+    return Promise.resolve(attempt).then(
+      () => {
+        if (on) level(VOLUME, FADE_IN);
+        render();
+        return true;
+      },
+      () => {
+        render();
+        return false; // the browser wants an interaction first; the next one tries again
+      },
+    );
   };
 
   const stop = () => {
-    level(0, FADE_OUT);
     clearTimeout(pauseTimer);
-    pauseTimer = window.setTimeout(() => audio.pause(), FADE_OUT + 60);
+    const pause = () => audio.pause();
+    // Hidden tabs barely run animation frames, so finish the fade on a timer too.
+    level(0, FADE_OUT, pause);
+    pauseTimer = window.setTimeout(pause, FADE_OUT + 200);
   };
 
   /* ---------- the soundwave ---------- */
@@ -161,19 +169,26 @@ export function initSound(): void {
       last = 0;
     } else animate();
   });
-  audio.addEventListener('playing', animate);
-  audio.addEventListener('pause', animate);
 
   /* ---------- the button ---------- */
+  // "waiting" = sound is on, but the browser has not let it start yet. The button then offers to
+  // play rather than claiming the music is on, and clicking it starts the music.
   const render = () => {
-    if (label) label.textContent = on ? 'Mute' : 'Unmute';
+    const waiting = on && audio.paused;
+    if (label) label.textContent = !on ? 'Unmute' : waiting ? 'Play' : 'Mute';
     button.classList.toggle('is-muted', !on);
-    button.dataset.cursor = on ? 'Mute music' : 'Play music';
+    button.classList.toggle('is-waiting', waiting);
+    button.setAttribute('aria-label', !on ? 'Unmute music' : waiting ? 'Play music' : 'Mute music');
+    button.dataset.cursor = !on || waiting ? 'Play music' : 'Mute music';
     document.dispatchEvent(new Event('cursor:refresh'));
     animate();
   };
 
   button.addEventListener('click', () => {
+    if (on && audio.paused) {
+      start(); // waiting: this click is the interaction the browser asked for
+      return;
+    }
     on = !on;
     remember(on ? 'on' : 'off');
     if (on) start();
@@ -187,15 +202,45 @@ export function initSound(): void {
     button.click();
   });
 
-  // Sound is on by default: start it on the visitor's first click, tap or key press.
-  const events = ['pointerdown', 'pointerup', 'keydown', 'touchend'] as const;
-  const first = async (e: Event) => {
-    if (!on || !audio.paused) return;
+  // Sound is on by default: start it on the visitor's first click, tap or key press. Scrolling does
+  // not count as one in any browser. The listeners stay armed whenever the music is meant to be on
+  // but is not playing, so it also recovers if the browser pauses it (sleep, unplugged headphones).
+  const events = ['pointerdown', 'mousedown', 'click', 'keydown', 'touchend'] as const;
+  let armed = false;
+  const first = (e: Event) => {
+    if (!on || !audio.paused) return disarm();
     if ((e.target as Element | null)?.closest?.('[data-sound-toggle]')) return; // the button decides for itself
-    if (e instanceof KeyboardEvent && e.key.toLowerCase() === 'm') return; // that key is the mute shortcut
-    if (await start()) events.forEach((name) => window.removeEventListener(name, first, true));
+    if (e instanceof KeyboardEvent && (e.key.toLowerCase() === 'm' || e.key === 'Escape')) return;
+    start().then((ok) => ok && disarm());
   };
-  events.forEach((name) => window.addEventListener(name, first, true));
+  function arm() {
+    if (armed) return;
+    armed = true;
+    events.forEach((name) => window.addEventListener(name, first, true));
+  }
+  function disarm() {
+    if (!armed) return;
+    armed = false;
+    events.forEach((name) => window.removeEventListener(name, first, true));
+  }
+
+  audio.addEventListener('playing', () => {
+    disarm();
+    render();
+  });
+  audio.addEventListener('pause', () => {
+    if (!on) return; // the visitor muted it
+    // Paused by the browser or the system, not by the visitor: show it, and resume on the next interaction.
+    render();
+    arm();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && on && audio.paused) start();
+  });
 
   render();
+  if (on) {
+    arm();
+    start(); // some browsers allow sound straight away (Safari's "Allow All Auto-Play", sites Chrome knows you use)
+  }
 }
