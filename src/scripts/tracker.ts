@@ -1,18 +1,21 @@
 /**
  * Blob tracking overlay (after bizar.ro), drawn on a <canvas> laid over a cover image.
  *
- * - Moving the mouse over the image drops a trail of "tracked" boxes: mosaics sampled from the
- *   pixels underneath, crosses, dot grids and frames, each tagged with its x/y position and joined
- *   by lines, inside one bounding box labelled with the project's name.
- * - Changing the image reveals the new one with a diagonal mosaic wipe while boxes lock on to its
- *   most detailed spots.
+ * - Each image gets one fixed cluster of "tracked" boxes, locked on to its most detailed area:
+ *   some show a magnified piece of the project's frame, some a coarse mosaic of it, some a
+ *   pattern of marks, and some are empty outlines. Each is tagged with its x/y position, and the
+ *   cluster sits in one bounding box labelled with the project's name, with a reticle and a slowly
+ *   turning orbit at its centre. The boxes do not follow the pointer.
+ * - Changing the image reveals the new one with a diagonal mosaic wipe, and the cluster is rebuilt.
  *
  * It only animates while something is happening, stops when off screen, and does nothing at all
  * when the visitor prefers reduced motion.
  */
 
-type Kind = 'mosaic' | 'invert' | 'cross' | 'dots' | 'frame';
-const KINDS: Kind[] = ['mosaic', 'mosaic', 'invert', 'cross', 'dots', 'frame'];
+type Kind = 'frame' | 'mosaic' | 'marks' | 'empty';
+// Roughly a third show the project itself, the rest are the emptier tracking frames.
+const KINDS: Kind[] = ['frame', 'frame', 'frame', 'mosaic', 'mosaic', 'marks', 'marks', 'empty', 'empty', 'empty'];
+const CLUSTER = 14;
 
 interface Box {
   x: number;
@@ -20,16 +23,16 @@ interface Box {
   w: number;
   h: number;
   born: number;
-  life: number;
   kind: Kind;
   tile?: HTMLCanvasElement;
+  mark?: '×' | '/';
 }
 
 export interface Tracker {
   /** Show an image. If another image was showing, the new one is revealed with the mosaic wipe. */
   show(img: HTMLImageElement, label: string): void;
-  /** Lock a few boxes on to the most detailed spots of the current image. */
-  scan(count?: number, delayMs?: number): void;
+  /** Rebuild the cluster of boxes on the current image. */
+  scan(): void;
   destroy(): void;
 }
 
@@ -107,19 +110,22 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
   let label = '';
   let img: HTMLImageElement | null = null;
   let boxes: Box[] = [];
+  let fading: { boxes: Box[]; t0: number; label: string; c: [number, number] } | null = null;
+  let centre: [number, number] = [0, 0];
   let reveal: { t0: number; from: HTMLImageElement; to: HTMLImageElement } | null = null;
-  let timers: number[] = [];
-  const pointer = { x: 0, y: 0, inside: false, travelled: 0, gap: 80 };
   let visible = false;
   let raf = 0;
   let destroyed = false;
 
   const resize = () => {
+    const pw = w;
+    const ph = h;
     w = host.clientWidth;
     h = host.clientHeight;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.max(1, Math.round(w * dpr));
     canvas.height = Math.max(1, Math.round(h * dpr));
+    if (pw && ph && (pw !== w || ph !== h) && boxes.length) build(false);
     kick();
   };
   const ro = new ResizeObserver(resize);
@@ -127,8 +133,7 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
   const io = new IntersectionObserver(([entry]) => {
     const was = visible;
     visible = entry.isIntersecting;
-    // Lock on afresh whenever the image scrolls into view.
-    if (visible && !was && img && ready(img) && sample.hot.length) scan(4);
+    if (visible && !was && img && ready(img) && sample.data) build(true); // lock on afresh when it comes into view
     kick();
   });
   io.observe(host);
@@ -137,32 +142,9 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
     if (!raf && !destroyed && visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
 
-  function clearTimers() {
-    timers.forEach(clearTimeout);
-    timers = [];
-  }
-
-  function spawn(cx: number, cy: number, life = 1300, big = false) {
-    const bw = big ? rand(70, 150) : rand(34, 120);
-    const bh = big ? rand(50, 110) : rand(26, 92);
-    const box: Box = {
-      x: clamp(cx - bw / 2 + rand(-8, 8), 2, Math.max(2, w - bw - 2)),
-      y: clamp(cy - bh / 2 + rand(-8, 8), 16, Math.max(16, h - bh - 2)),
-      w: bw,
-      h: bh,
-      born: performance.now(),
-      life,
-      kind: KINDS[Math.floor(Math.random() * KINDS.length)],
-    };
-    if (box.kind === 'mosaic' || box.kind === 'invert') box.tile = mosaicTile(box);
-    boxes.push(box);
-    if (boxes.length > 14) boxes.shift();
-    kick();
-  }
-
   /** A tiny canvas with one pixel per mosaic cell, drawn scaled up without smoothing. */
   function mosaicTile(b: Box): HTMLCanvasElement {
-    const cell = 9;
+    const cell = 10;
     const cols = Math.max(2, Math.round(b.w / cell));
     const rows = Math.max(2, Math.round(b.h / cell));
     const tile = Object.assign(document.createElement('canvas'), { width: cols, height: rows });
@@ -170,8 +152,7 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
     const px = t.createImageData(cols, rows);
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
-        let [r, g, bl] = sample.at((b.x + ((i + 0.5) / cols) * b.w) / w, (b.y + ((j + 0.5) / rows) * b.h) / h);
-        if (b.kind === 'invert') [r, g, bl] = [255 - r, 255 - g, 255 - bl];
+        const [r, g, bl] = sample.at((b.x + ((i + 0.5) / cols) * b.w) / w, (b.y + ((j + 0.5) / rows) * b.h) / h);
         const k = (j * cols + i) * 4;
         px.data[k] = r;
         px.data[k + 1] = g;
@@ -183,33 +164,62 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
     return tile;
   }
 
-  function scan(count = 5, delayMs = 70) {
-    if (REDUCED.matches || !sample.hot.length || !w) return;
-    const picked: Array<[number, number]> = [];
-    const pool = sample.hot.slice().sort(() => Math.random() - 0.5);
-    for (const i of pool) {
-      const px = (((i % SW) + 0.5) / SW) * w;
-      const py = ((Math.floor(i / SW) + 0.5) / SH) * h;
-      if (picked.every(([qx, qy]) => Math.hypot(px - qx, py - qy) > Math.min(w, h) * 0.18)) picked.push([px, py]);
-      if (picked.length >= count) break;
+  /** Place one cluster of boxes around the most detailed part of the image. */
+  function build(animate: boolean) {
+    if (!w || !h || !sample.data) return;
+    if (boxes.length && animate) fading = { boxes, t0: performance.now(), label, c: centre };
+    boxes = [];
+    const pts = sample.hot.map((i) => [(((i % SW) + 0.5) / SW) * w, ((Math.floor(i / SW) + 0.5) / SH) * h] as [number, number]);
+    // The cluster centres on a detailed spot, nudged toward the middle so it never hugs an edge.
+    const seed = pts.length ? pts[Math.floor(Math.random() * Math.min(12, pts.length))] : [w / 2, h / 2];
+    const cx = clamp(seed[0] * 0.65 + w * 0.35 * 0.5 + rand(-w * 0.05, w * 0.05), w * 0.3, w * 0.7);
+    const cy = clamp(seed[1] * 0.65 + h * 0.35 * 0.5 + rand(-h * 0.05, h * 0.05), h * 0.32, h * 0.68);
+    centre = [cx, cy];
+    const near = pts.filter(([x, y]) => Math.abs(x - cx) < w * 0.3 && Math.abs(y - cy) < h * 0.3);
+    const scale = Math.min(1.25, Math.max(0.7, w / 900));
+    const now = performance.now();
+    const kinds = KINDS.slice().sort(() => Math.random() - 0.5);
+    for (let k = 0; k < CLUSTER; k++) {
+      const kind = kinds[k % kinds.length];
+      const big = kind === 'frame' || kind === 'mosaic';
+      const bw = (big ? rand(56, 130) : rand(26, 78)) * scale;
+      const bh = (big ? rand(40, 96) : rand(22, 64)) * scale;
+      const anchor = near.length && Math.random() < 0.7 ? near[Math.floor(Math.random() * near.length)] : [cx + rand(-w * 0.22, w * 0.22), cy + rand(-h * 0.22, h * 0.22)];
+      const box: Box = {
+        x: clamp(anchor[0] - bw / 2, 4, w - bw - 4),
+        y: clamp(anchor[1] - bh / 2, 22, h - bh - 4),
+        w: bw,
+        h: bh,
+        born: animate ? now + k * 55 + rand(0, 40) : now - 1000,
+        kind,
+      };
+      if (kind === 'mosaic') box.tile = mosaicTile(box);
+      if (kind === 'marks') box.mark = Math.random() < 0.5 ? '×' : '/';
+      boxes.push(box);
     }
-    picked.forEach(([px, py], k) => {
-      timers.push(window.setTimeout(() => spawn(px, py, 1500, true), k * delayMs));
-    });
+    // Draw the plain frames first so the boxes showing the project sit on top.
+    boxes.sort((a, b) => Number(a.kind === 'frame') - Number(b.kind === 'frame'));
+    kick();
+  }
+
+  function scan() {
+    if (REDUCED.matches) return;
+    build(true);
   }
 
   function show(next: HTMLImageElement, nextLabel: string) {
     const from = img;
     img = next;
-    label = nextLabel;
-    clearTimers();
     const start = () => {
       if (destroyed || img !== next) return;
       sample.load(next);
       if (from && from !== next && ready(from) && !REDUCED.matches) {
         reveal = { t0: performance.now(), from, to: next };
       }
-      if (visible) scan(5);
+      const prev = label;
+      label = nextLabel;
+      if (fading) fading.label = prev;
+      if (!REDUCED.matches) build(visible);
       kick();
     };
     if (ready(next)) start();
@@ -219,13 +229,16 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
   // ----- drawing -----
 
   /** Map a cell of the canvas onto the image, as object-fit: cover would. */
-  function drawImageRegion(im: HTMLImageElement) {
+  function cover(im: HTMLImageElement) {
     const iw = im.naturalWidth;
     const ih = im.naturalHeight;
     const scale = Math.max(w / iw, h / ih);
-    const sw = w / scale;
-    const sh = h / scale;
-    ctx.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, w, h);
+    return { scale, ox: (iw - w / scale) / 2, oy: (ih - h / scale) / 2 };
+  }
+
+  function drawImageRegion(im: HTMLImageElement) {
+    const { scale, ox, oy } = cover(im);
+    ctx.drawImage(im, ox, oy, w / scale, h / scale, 0, 0, w, h);
   }
 
   function drawReveal(now: number): boolean {
@@ -266,7 +279,6 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
       ctx.fillStyle = `rgb(${r},${g},${b})`;
       ctx.fillRect(x, y, cw2, ch2);
     }
-    // The leading edge of the band gets a hairline grid, like cells being tracked.
     ctx.strokeStyle = 'rgba(255,255,255,0.35)';
     ctx.lineWidth = 1;
     for (const [x, y, cw2, ch2, i, j] of band) {
@@ -291,23 +303,39 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
   const coord = (v: number, total: number, size: number) => String(Math.round((v / total) * size)).padStart(4, '0');
 
   function drawBox(b: Box, alpha: number) {
+    if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
     const { x, y, w: bw, h: bh } = b;
-    if (b.tile) {
+    if (b.kind === 'frame' && img && ready(img)) {
+      // A piece of the project's own frame, magnified twice over, like a tracked detail.
+      const { scale, ox, oy } = cover(img);
+      const zoom = 2;
+      const sw = bw / scale / zoom;
+      const sh = bh / scale / zoom;
+      const sx = ox + (x + bw / 2) / scale - sw / 2;
+      const sy = oy + (y + bh / 2) / scale - sh / 2;
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, bw, bh);
+    } else if (b.tile) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(b.tile, x, y, bw, bh);
       ctx.imageSmoothingEnabled = true;
-    } else if (b.kind === 'cross') {
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    } else if (b.kind === 'marks') {
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.font = '8px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let dy = 6; dy < bh - 2; dy += 8) for (let dx = 6; dx < bw - 2; dx += 8) ctx.fillText(b.mark ?? '×', x + dx, y + dy);
+      ctx.textAlign = 'start';
+    } else if (b.kind === 'empty') {
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(x, y, bw, bh);
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
       ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + bw, y + bh);
-      ctx.moveTo(x + bw, y);
-      ctx.lineTo(x, y + bh);
+      ctx.moveTo(x + bw / 2 - 4, y + bh / 2 - 4);
+      ctx.lineTo(x + bw / 2 + 4, y + bh / 2 + 4);
+      ctx.moveTo(x + bw / 2 + 4, y + bh / 2 - 4);
+      ctx.lineTo(x + bw / 2 - 4, y + bh / 2 + 4);
       ctx.stroke();
-    } else if (b.kind === 'dots') {
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      for (let dy = 4; dy < bh; dy += 6) for (let dx = 4; dx < bw; dx += 6) ctx.fillRect(x + dx, y + dy, 1.5, 1.5);
     }
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 1;
@@ -321,84 +349,64 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
     ]) {
       ctx.fillRect(Math.round(cx) - 2, Math.round(cy) - 2, 4, 4);
     }
-    tag(`x: ${coord(x, w, IMAGE_W)} y: ${coord(y, h, IMAGE_H)}`, x, y - 16);
+    if (b.kind !== 'empty' || bw > 50) tag(`x: ${coord(x, w, IMAGE_W)} y: ${coord(y, h, IMAGE_H)}`, x, y - 16);
     ctx.globalAlpha = 1;
   }
 
-  function drawBoxes(now: number) {
-    boxes = boxes.filter((b) => now - b.born < b.life);
-    if (!boxes.length) return;
+  function drawCluster(list: Box[], name: string, c: [number, number], now: number, fade: number): boolean {
+    let busy = false;
     const alphaOf = (b: Box) => {
       const age = now - b.born;
-      return Math.min(1, age / 90) * Math.min(1, (b.life - age) / 350);
+      if (age < 0) busy = true;
+      if (age < 160) busy = true;
+      return clamp(age / 160, 0, 1) * fade;
     };
+    const shown = list.filter((b) => now >= b.born);
+    if (!shown.length) return busy || list.length > 0;
 
-    // Lines joining the boxes in the order they were found.
-    ctx.lineWidth = 1;
-    for (let k = 1; k < boxes.length; k++) {
-      const a = boxes[k - 1];
-      const b = boxes[k];
-      ctx.globalAlpha = Math.min(alphaOf(a), alphaOf(b)) * 0.7;
-      ctx.strokeStyle = '#fff';
-      ctx.beginPath();
-      ctx.moveTo(a.x + a.w / 2, a.y + a.h / 2);
-      ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    for (const b of boxes) drawBox(b, alphaOf(b));
-
-    // One bounding box around everything being tracked, labelled with the project.
-    if (boxes.length >= 2 && label) {
-      const pad = 12;
-      const x0 = Math.max(1, Math.min(...boxes.map((b) => b.x)) - pad);
-      const y0 = Math.max(18, Math.min(...boxes.map((b) => b.y)) - pad - 16);
-      const x1 = Math.min(w - 1, Math.max(...boxes.map((b) => b.x + b.w)) + pad);
-      const y1 = Math.min(h - 1, Math.max(...boxes.map((b) => b.y + b.h)) + pad);
-      const a = Math.max(...boxes.map(alphaOf));
-      ctx.globalAlpha = a;
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = ACCENT;
-      ctx.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(x1 - x0), Math.round(y1 - y0));
-      ctx.setLineDash([]);
-      const lx = x0 + 18;
-      const ly = Math.max(0, y0 - 22);
-      ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.lineTo(lx, ly + 14);
-      ctx.stroke();
-      tag(label.toUpperCase(), lx, ly, ACCENT, '#000');
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  function drawReticle(now: number) {
-    const { x, y } = pointer;
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(x, y, 14, 0, Math.PI * 2);
-    for (const [dx, dy] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ]) {
-      ctx.moveTo(x + dx * 18, y + dy * 18);
-      ctx.lineTo(x + dx * 25, y + dy * 25);
-    }
-    ctx.stroke();
+    // The orbit and reticle at the cluster's centre.
+    const a = clamp((now - list[0].born) / 300, 0, 1) * fade;
+    ctx.globalAlpha = a * 0.7;
     ctx.strokeStyle = RED;
-    ctx.setLineDash([3, 3]);
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 4]);
     ctx.beginPath();
-    ctx.ellipse(x, y, 36, 13, now / 700, 0, Math.PI * 2);
+    ctx.ellipse(c[0], c[1], w * 0.24, h * 0.1, -0.18 + Math.sin(now / 4000) * 0.06, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
-    const lastBox = boxes[boxes.length - 1];
-    if (lastBox) {
-      const d = Math.hypot(x - (lastBox.x + lastBox.w / 2), y - (lastBox.y + lastBox.h / 2));
-      tag(`d: ${Math.round((d / w) * IMAGE_W)}`, x + 22, y + 20);
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(c[0], c[1], 9, 0, Math.PI * 2);
+    ctx.moveTo(c[0] - 15, c[1]);
+    ctx.lineTo(c[0] - 11, c[1]);
+    ctx.moveTo(c[0] + 11, c[1]);
+    ctx.lineTo(c[0] + 15, c[1]);
+    ctx.moveTo(c[0], c[1] - 15);
+    ctx.lineTo(c[0], c[1] - 11);
+    ctx.moveTo(c[0], c[1] + 11);
+    ctx.lineTo(c[0], c[1] + 15);
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(c[0] - 1, c[1] - 1, 2, 2);
+
+    for (const b of shown) drawBox(b, alphaOf(b));
+
+    // One bounding box around the cluster, labelled with the project.
+    if (name) {
+      const pad = 14;
+      const x0 = Math.max(1, Math.min(...shown.map((b) => b.x)) - pad);
+      const y0 = Math.max(36, Math.min(...shown.map((b) => b.y)) - pad - 16);
+      const x1 = Math.min(w - 1, Math.max(...shown.map((b) => b.x + b.w)) + pad);
+      const y1 = Math.min(h - 1, Math.max(...shown.map((b) => b.y + b.h)) + pad);
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+      ctx.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(x1 - x0), Math.round(y1 - y0));
+      tag(name.toUpperCase(), x0, y0 - 34, ACCENT, '#000');
+      tag(`x: ${coord(x0, w, IMAGE_W)} y: ${coord(y0, h, IMAGE_H)}`, x0, y0 - 17);
     }
+    ctx.globalAlpha = 1;
+    return busy;
   }
 
   function frame(now: number) {
@@ -407,42 +415,17 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const revealing = drawReveal(now);
-    drawBoxes(now);
-    if (pointer.inside) drawReticle(now);
-    if (revealing || boxes.length || pointer.inside) kick();
+    if (fading) {
+      const f = 1 - (now - fading.t0) / 220;
+      if (f <= 0) fading = null;
+      else drawCluster(fading.boxes, fading.label, fading.c, now, f);
+    }
+    drawCluster(boxes, label, centre, now, 1);
+    // Keep drawing while visible: the orbit turns slowly, so the cluster never looks frozen.
+    if (revealing || boxes.length || fading) kick();
   }
 
-  // ----- pointer trail -----
-
-  const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse' || REDUCED.matches) return;
-    const r = host.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    if (!pointer.inside) {
-      pointer.inside = true;
-      pointer.x = x;
-      pointer.y = y;
-      pointer.travelled = 0;
-    }
-    pointer.travelled += Math.hypot(x - pointer.x, y - pointer.y);
-    pointer.x = x;
-    pointer.y = y;
-    if (pointer.travelled > pointer.gap) {
-      spawn(x, y);
-      pointer.travelled = 0;
-      pointer.gap = rand(55, 115);
-    }
-    kick();
-  };
-  const onLeave = () => {
-    pointer.inside = false;
-    kick();
-  };
   const onVisibility = () => kick();
-
-  host.addEventListener('pointermove', onMove);
-  host.addEventListener('pointerleave', onLeave);
   document.addEventListener('visibilitychange', onVisibility);
 
   return {
@@ -451,11 +434,8 @@ export function createTracker(host: HTMLElement, canvas: HTMLCanvasElement): Tra
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);
-      clearTimers();
       ro.disconnect();
       io.disconnect();
-      host.removeEventListener('pointermove', onMove);
-      host.removeEventListener('pointerleave', onLeave);
       document.removeEventListener('visibilitychange', onVisibility);
     },
   };
@@ -469,7 +449,7 @@ export function initCoverTrackers(): Array<() => void> {
     if (!canvas || !img) return [];
     const tracker = createTracker(host, canvas);
     tracker.show(img, host.dataset.trackerLabel ?? '');
-    const t = window.setTimeout(() => tracker.scan(4, 90), 500);
+    const t = window.setTimeout(() => tracker.scan(), 500);
     return [
       () => {
         clearTimeout(t);
