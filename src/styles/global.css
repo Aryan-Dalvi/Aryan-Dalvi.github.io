@@ -385,7 +385,7 @@ ul {
   grid-template-columns: repeat(2, max-content);
   gap: 10px 36px;
   justify-content: end;
-  font-size: var(--fs-quote);
+  font-size: calc(46 * var(--ut)); /* bigger than body text, well under the headline */
 }
 
 .hero__links a {
@@ -843,55 +843,6 @@ ul {
   color: var(--ink-70);
 }
 
-/* ---------- Resume page ---------- */
-
-.resume__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 24px;
-  padding: calc(var(--nav-h) + 56px) var(--pad) 32px;
-}
-
-.resume__actions {
-  display: flex;
-  gap: 12px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 12px 18px;
-  border: 1px solid var(--line);
-  font-size: var(--fs-small);
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.btn:hover,
-.btn--solid {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-
-.btn--solid:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-}
-
-.resume__frame {
-  margin: 0 var(--pad) calc(var(--pad) + 40px);
-  height: calc(100vh - var(--nav-h) - 40px);
-  background: var(--card);
-}
-
-.resume__frame object {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
 /* ---------- Page transitions (View Transitions API, driven by Astro's ClientRouter) ---------- */
 
 ::view-transition-old(root) {
@@ -1027,10 +978,6 @@ ul {
   .index__row .tagline,
   .index__row .org {
     grid-column: 2;
-  }
-
-  .resume__head {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

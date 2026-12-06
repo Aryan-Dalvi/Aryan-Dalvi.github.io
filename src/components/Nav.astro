@@ -9,7 +9,7 @@ import { music } from '../lib/music';
   <div class="nav__right">
     <nav class="nav__links" aria-label="Main">
       <a class="link" href={url('/#work')} data-nav-link data-cursor="See work">Work</a>
-      <a class="link" href={url('/resume/')} data-nav-link data-cursor="Read more">Resume</a>
+      <a class="link" href={url(site.resumePath)} target="_blank" rel="noopener" data-cursor="Open PDF">Resume</a>
       <a class="link" href="#contact" data-cursor="Get in touch">Contact</a>
     </nav>
     {
