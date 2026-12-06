@@ -67,8 +67,9 @@ export function initSound(): void {
     const from = audio.volume;
     const t0 = performance.now();
     const step = (t: number) => {
-      const p = Math.min(1, (t - t0) / ms);
-      audio.volume = from + (to - from) * p;
+      // A frame's timestamp can be slightly earlier than t0, so keep p (and the volume) in range.
+      const p = Math.min(1, Math.max(0, (t - t0) / ms));
+      audio.volume = Math.min(1, Math.max(0, from + (to - from) * p));
       if (p < 1) fade = requestAnimationFrame(step);
       else done?.();
     };

@@ -2,9 +2,8 @@
  * The home page's work section. While it is pinned, the scroll moves a reel of covers smoothly
  * from one project to the next, and when the scroll comes to rest the reel settles on the nearest
  * cover. Hovering or focusing any title glides straight to that project, so nothing is more than
- * one click away. Pointing at a cover brings up the blob tracking for it.
+ * one click away.
  */
-import { createTracker, type Target } from './tracker';
 
 const DESKTOP = window.matchMedia('(min-width: 901px)');
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,7 +45,6 @@ export function initWork(): (() => void) | undefined {
   const reel = section.querySelector<HTMLElement>('[data-work-reel]')!;
   const slides = Array.from(section.querySelectorAll<HTMLAnchorElement>('[data-work-slide]'));
   const covers = slides.map((s) => s.querySelector('img'));
-  const canvas = stage.querySelector('canvas')!;
   const count = section.querySelector<HTMLElement>('[data-work-count]')!;
   const tagline = section.querySelector<HTMLElement>('[data-work-tagline]')!;
   const metric = section.querySelector<HTMLElement>('[data-work-metric]')!;
@@ -63,21 +61,6 @@ export function initWork(): (() => void) | undefined {
   let restTimer = 0;
 
   const step = () => stage.clientHeight + (parseFloat(getComputedStyle(stage).getPropertyValue('--gap')) || 0);
-
-  const targets: Target[] = slides.map((_, k) => ({
-    key: String(k),
-    img: covers[k] as HTMLImageElement,
-    label: links[k].dataset.title ?? '',
-    meta: links[k].dataset.meta ?? '',
-    rect: () => ({ x: 0, y: (k - pos) * step(), w: stage.clientWidth, h: stage.clientHeight }),
-  }));
-  const tracker = createTracker(stage, canvas, (x, y) => {
-    const k = Math.floor(y / step() + pos);
-    const t = targets[k];
-    if (!t || !t.img) return null;
-    const r = t.rect();
-    return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h ? t : null;
-  });
 
   function setActive(i: number) {
     if (i === active) return;
@@ -98,7 +81,6 @@ export function initWork(): (() => void) | undefined {
   function paint() {
     reel.style.transform = `translate3d(0, ${(-pos * step()).toFixed(2)}px, 0)`;
     setActive(Math.min(n - 1, Math.max(0, Math.round(pos))));
-    tracker.poke();
   }
 
   function frame(now: number) {
@@ -181,7 +163,6 @@ export function initWork(): (() => void) | undefined {
   return () => {
     cancelAnimationFrame(raf);
     clearTimeout(restTimer);
-    tracker.destroy();
     links.forEach((a) => {
       a.removeEventListener('pointerenter', onEnter);
       a.removeEventListener('focus', onEnter);

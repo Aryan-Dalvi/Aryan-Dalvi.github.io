@@ -5,7 +5,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Backdrop from '../components/Backdrop.astro';
 import Nav from '../components/Nav.astro';
-import Menu from '../components/Menu.astro';
+import Contents, { type Entry } from '../components/Contents.astro';
 import Footer from '../components/Footer.astro';
 import Cursor from '../components/Cursor.astro';
 import { url } from '../lib/url';
@@ -15,8 +15,10 @@ import { music } from '../lib/music';
 interface Props {
   title?: string;
   description?: string;
+  /** The page's sections, in order, for the contents list on the right. Contact is added at the end. */
+  contents?: Entry[];
 }
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, contents = [] } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -49,7 +51,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </main>
       <Footer />
     </div>
-    <Menu />
+    <Contents entries={[...contents, { id: 'contact', label: 'Contact' }]} />
     <Cursor />
     {music && <audio data-sound src={url(music.src)} preload="none" loop transition:persist="music" />}
     <script>
@@ -58,9 +60,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       import { initNav } from '../scripts/nav';
       import { initSound } from '../scripts/sound';
       import { initWork } from '../scripts/work';
-      import { initCoverTrackers } from '../scripts/tracker';
+      import { initContents } from '../scripts/contents';
 
-      // The nav, menu, cursor and music player persist across pages, so they start once.
+      // The nav, cursor and music player persist across pages, so they start once.
       initBlob();
       initCursor();
       initNav();
@@ -74,9 +76,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       };
       document.addEventListener('astro:page-load', () => {
         teardown();
+        cleanups.push(initContents());
         const work = initWork();
         if (work) cleanups.push(work);
-        cleanups.push(...initCoverTrackers());
       });
       document.addEventListener('astro:before-swap', teardown);
     </script>

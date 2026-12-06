@@ -45,7 +45,6 @@
 
   --ease: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --menu-time: 0.8s;
 
   --font: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -62,8 +61,6 @@ html {
   color: var(--ink);
   scrollbar-gutter: stable;
   scrollbar-color: rgb(23 25 26 / 0.3) var(--bg);
-  /* When the menu closes, stay dark until the page has slid back over. */
-  transition: background-color 0s var(--menu-time);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -221,7 +218,6 @@ ul {
     radial-gradient(40% 45% at 85% 35%, rgb(150 157 170 / 0.9), transparent 70%),
     radial-gradient(35% 40% at 15% 75%, rgb(120 130 150 / 0.7), transparent 70%),
     var(--blob-bg);
-  transition: transform var(--menu-time) var(--ease);
   pointer-events: none;
   view-transition-name: backdrop;
 }
@@ -238,14 +234,9 @@ ul {
   opacity: 1;
 }
 
-html.menu-open .backdrop {
-  transform: translate3d(28vw, 100vh, 0);
-}
-
 .page {
   position: relative;
   min-height: 100vh;
-  transition: transform var(--menu-time) var(--ease);
 }
 
 .section {
@@ -278,8 +269,6 @@ html.menu-open .backdrop {
   letter-spacing: 0.01em;
   color: var(--ink);
   view-transition-name: site-nav;
-  /* On close, wait for the yellow menu to clear the top bar before the text turns light again. */
-  transition: color 0.3s 0.3s;
 }
 
 .nav::before {
@@ -290,7 +279,6 @@ html.menu-open .backdrop {
   /* Fades out text scrolling under the bar. Light enough at the bottom that the cloud shows through. */
   background: linear-gradient(rgb(200 204 212 / 0.9) 45%, rgb(200 204 212 / 0));
   pointer-events: none;
-  transition: opacity 0.3s 0.5s; /* back only once the menu has gone */
 }
 
 .nav__name {
@@ -313,7 +301,6 @@ html.menu-open .backdrop {
 .nav__links {
   display: flex;
   gap: 22px;
-  transition: opacity 0.3s, visibility 0.3s;
 }
 
 .nav__btn {
@@ -341,183 +328,93 @@ html.menu-open .backdrop {
   text-align: right;
 }
 
-.menu-dot {
-  position: relative;
-  width: 14px;
-  height: 10px;
+/* ---------- Contents list on the right ----------
+ * Every section of the page, numbered. The one being read is highlighted and its segment of the
+ * thin rail fills as you read it, so the list also shows how far down the page you are.
+ * The page keeps a column free for it, so it never covers anything.
+ */
+
+:root {
+  --contents-w: 116px;
 }
 
-.menu-dot::before,
-.menu-dot::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 1.5px;
-  background: currentColor;
-  transition: transform 0.45s var(--ease), top 0.45s var(--ease);
+@media (min-width: 901px) {
+  .page {
+    padding-right: var(--contents-w);
+  }
 }
 
-.menu-dot::before {
-  top: 2px;
-}
-
-.menu-dot::after {
-  top: 7px;
-}
-
-html.menu-open .menu-dot::before {
-  top: 4.5px;
-  transform: rotate(45deg);
-}
-
-html.menu-open .menu-dot::after {
-  top: 4.5px;
-  transform: rotate(-45deg);
-}
-
-html.menu-open .nav {
-  color: var(--on-accent);
-  /* Turn dark only once the yellow menu has swept over the top bar. */
-  transition-delay: 0.45s;
-}
-
-html.menu-open .nav::before,
-html.menu-open .nav__role {
-  opacity: 0;
-  transition-delay: 0s;
-}
-
-html.menu-open .nav__links {
-  opacity: 0;
-  visibility: hidden;
-}
-
-/* ---------- Diagonal full-screen menu ---------- */
-
-html.menu-open {
-  /* Dark shows behind the page only while the menu slides it away. */
-  background: var(--black);
-  transition-delay: 0s;
-  overflow: hidden;
-}
-
-/* The whole site moves down and to the right... */
-html.menu-open .page {
-  transform: translate3d(28vw, 100vh, 0);
-}
-
-/* ...and the menu comes in from the top left, morphing from a leaning band into the full screen. */
-.menu {
+.contents {
   position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: var(--accent);
-  color: var(--on-accent);
-  visibility: hidden;
-  transform: translate3d(-28vw, -100vh, 0);
-  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
-  transition:
-    transform var(--menu-time) var(--ease),
-    clip-path var(--menu-time) var(--ease),
-    visibility 0s var(--menu-time);
-  overflow-y: auto;
+  top: 50%;
+  right: var(--pad);
+  z-index: 40;
+  width: calc(var(--contents-w) - 12px);
+  transform: translateY(-50%);
+  font-size: var(--fs-nav);
+  letter-spacing: 0.01em;
+  view-transition-name: contents;
 }
 
-html.menu-open .menu {
-  visibility: visible;
-  transform: none;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  transition:
-    transform var(--menu-time) var(--ease),
-    clip-path var(--menu-time) var(--ease),
-    visibility 0s 0s;
-}
-
-.menu__inner {
-  min-height: 100%;
+.contents ol {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: calc(80 * var(--u));
-  padding: calc(var(--nav-h) + 6vh) var(--pad) var(--pad);
 }
 
-.menu__primary ol {
+.contents a {
   display: grid;
-  gap: 0.5vh;
+  grid-template-columns: 2.1em minmax(0, 1fr) 1px;
+  align-items: start;
+  column-gap: 6px;
+  padding: 7px 0;
+  color: var(--ink);
+  opacity: 0.5;
+  transition: opacity 0.35s, transform 0.5s var(--ease-out);
 }
 
-.menu__primary a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35em;
-  font-size: var(--fs-huge);
-  font-weight: 300;
-  letter-spacing: -0.045em;
-  line-height: 1.02;
-  transition: transform 0.5s var(--ease-out), opacity 0.3s;
+.contents a:hover,
+.contents a:focus-visible {
+  opacity: 0.85;
 }
 
-.menu__primary a:hover {
-  transform: translate3d(0.18em, 0, 0);
-}
-
-.menu__primary ol:hover a:not(:hover) {
-  opacity: 0.35;
-}
-
-.menu__num {
-  font-size: var(--fs-small);
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
-  transform: translateY(-1.6em);
-}
-
-.menu__primary li,
-.menu__aside > * {
-  opacity: 0;
-  transform: translate3d(-48px, -48px, 0);
-  transition: opacity 0.25s, transform 0.25s;
-}
-
-html.menu-open .menu__primary li,
-html.menu-open .menu__aside > * {
+.contents a[aria-current] {
   opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.6s calc(0.32s + var(--i, 0) * 0.05s),
-    transform 0.9s var(--ease-out) calc(0.32s + var(--i, 0) * 0.05s);
+  font-weight: 500;
 }
 
-.menu__aside {
-  display: grid;
-  align-content: start;
-  gap: 36px;
-  padding-top: 1.2vh;
+.contents__num {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
 }
 
-.menu__aside h2 {
-  font-size: var(--fs-small);
-  font-weight: 400;
-  opacity: 0.6;
-  margin-bottom: 10px;
+.contents__label {
+  text-align: right;
+  line-height: 1.3;
 }
 
-.menu__aside ul {
-  display: grid;
-  gap: 4px;
-  font-size: var(--fs-quote);
+.contents__rail {
+  position: relative;
+  align-self: stretch;
+  margin: -7px 0;
+  background: var(--line);
 }
 
-.menu__aside .menu__projects {
-  grid-template-columns: 1fr 1fr;
-  column-gap: 24px;
-  font-size: var(--fs-small);
+.contents__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
 }
 
-.menu__foot {
-  font-size: var(--fs-small);
-  opacity: 0.6;
+.contents a[aria-current] .contents__rail {
+  width: 2px;
+  margin-left: -0.5px;
+}
+
+@media (max-width: 900px) {
+  .contents {
+    display: none;
+  }
 }
 
 /* ---------- "Read more" cursor box ---------- */
@@ -539,10 +436,6 @@ html.menu-open .menu__aside > * {
   will-change: transform;
 }
 
-html.menu-open .cursor {
-  background: var(--on-accent);
-  color: var(--accent);
-}
 
 @media (hover: none), (pointer: coarse) {
   .cursor {
@@ -709,15 +602,6 @@ html.menu-open .cursor {
   height: 100%;
   object-fit: cover;
   view-transition-class: cover;
-}
-
-.work__stage canvas,
-.cover canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 
 .work__caption {
@@ -1095,13 +979,15 @@ html.menu-open .cursor {
     grid-template-columns: 1fr auto;
   }
 
-  .nav__role,
-  .nav__links {
+  .nav__role {
     display: none;
   }
 
+  .nav__links {
+    gap: 16px;
+  }
+
   .hero__foot,
-  .menu__inner,
   .path__row,
   .project__section {
     grid-template-columns: minmax(0, 1fr);
@@ -1109,10 +995,6 @@ html.menu-open .cursor {
 
   .hero__links {
     justify-content: start;
-  }
-
-  .menu__primary a {
-    font-size: 15vw;
   }
 
   .work {
@@ -1186,22 +1068,6 @@ html.menu-open .cursor {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
-  }
-
-  html.menu-open .page,
-  html.menu-open .backdrop {
-    transform: none;
-  }
-
-  .menu,
-  html.menu-open .menu {
-    transform: none;
-    clip-path: none;
-  }
-
-  .menu__primary li,
-  .menu__aside > * {
-    transform: none;
   }
 
 }

@@ -29,10 +29,18 @@ const d = project.data;
 const chapter = await getEntry(d.chapter);
 const { Content } = await render(project);
 const hasBody = Boolean(project.body?.trim());
+const contents = [
+  { id: 'overview', label: 'Overview' },
+  ...(d.spark ? [{ id: 'spark', label: 'The spark' }] : []),
+  ...(hasBody ? [{ id: 'what', label: 'What it does' }] : []),
+  ...(d.impact ? [{ id: 'impact', label: 'Impact' }] : []),
+  ...(chapter ? [{ id: 'chapter', label: 'On the path' }] : []),
+  ...(next.id !== project.id ? [{ id: 'next', label: 'Next project' }] : []),
+];
 ---
-<BaseLayout title={d.title} description={d.tagline}>
+<BaseLayout title={d.title} description={d.tagline} contents={contents}>
   <article>
-    <header class="project__head">
+    <header class="project__head" id="overview" tabindex="-1">
       <p class="project__crumbs label">
         <a class="link" href={url('/#work')} data-cursor="All work">← All work</a>
         <span>{pad(index + 1)} / {pad(total)}</span>
@@ -65,11 +73,10 @@ const hasBody = Boolean(project.body?.trim());
 
     {
       d.cover && (
-        <figure class="cover" data-tracker data-tracker-label={d.title} data-tracker-meta={[d.org, year(d.date)].filter(Boolean).join('  ·  ')}>
+        <figure class="cover">
           <div class="cover__frame" transition:name={`cover-${project.id}`}>
             <Image src={d.cover} alt="" widths={[800, 1200, 1600, 2000]} sizes="(min-width: 900px) 92vw, 100vw" loading="eager" fetchpriority="high" />
           </div>
-          <canvas aria-hidden="true" />
         </figure>
       )
     }
@@ -77,7 +84,7 @@ const hasBody = Boolean(project.body?.trim());
     <div class="project__body">
       {
         d.spark && (
-          <section class="project__section">
+          <section class="project__section" id="spark" tabindex="-1">
             <h2 class="label">The spark</h2>
             <p class="lead">{d.spark}</p>
           </section>
@@ -85,7 +92,7 @@ const hasBody = Boolean(project.body?.trim());
       }
       {
         hasBody && (
-          <section class="project__section">
+          <section class="project__section" id="what" tabindex="-1">
             <h2 class="label">What it does</h2>
             <div class="prose">
               <Content />
@@ -95,7 +102,7 @@ const hasBody = Boolean(project.body?.trim());
       }
       {
         d.impact && (
-          <section class="project__section">
+          <section class="project__section" id="impact" tabindex="-1">
             <h2 class="label">Impact</h2>
             <p class="lead accent">{d.impact}</p>
           </section>
@@ -103,7 +110,7 @@ const hasBody = Boolean(project.body?.trim());
       }
       {
         chapter && (
-          <section class="project__section">
+          <section class="project__section" id="chapter" tabindex="-1">
             <h2 class="label">Part of the path</h2>
             <p class="quote">
               <a class="link" href={url('/#path')} data-cursor="See the path">{chapter.data.title}</a>
@@ -116,7 +123,7 @@ const hasBody = Boolean(project.body?.trim());
 
     {
       next.id !== project.id && (
-        <nav class="project__next" aria-label="Next project">
+        <nav class="project__next" id="next" tabindex="-1" aria-label="Next project">
           <a href={url(`/projects/${next.id}/`)} data-cursor="Read more">
             <span class="label">Next project · {pad(((index + 1) % total) + 1)} / {pad(total)}</span>
             <span class="display">{next.data.title}</span>
