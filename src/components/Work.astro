@@ -20,7 +20,7 @@ const total = projects.length;
   <div class="work__pin">
     <div class="section-head">
       <h2 id="work-title" class="label">{index} Selected work</h2>
-      <p class="label">Scroll through, or pick any project</p>
+      <p class="label">Scroll through, or click any project to open it</p>
     </div>
     <div class="work__grid">
       <ol class="work__list">
@@ -45,6 +45,7 @@ const total = projects.length;
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
+                <span class="work__go" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
                 <span class="sr-only">: {p.data.tagline}</span>
                 {p.data.cover && (
                   <Image class="work__thumb" src={p.data.cover} alt="" widths={[480, 800]} sizes="100vw" />
@@ -78,6 +79,7 @@ const total = projects.length;
                       data-work-cover={i}
                     />
                   )}
+                  <span class="work__open">Open project <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
                 </a>
               ))
             }

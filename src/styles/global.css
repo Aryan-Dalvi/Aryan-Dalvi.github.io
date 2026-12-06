@@ -981,6 +981,140 @@ ul {
   }
 }
 
+/* ---------- Prompts: scroll on, open a project, write an email ---------- */
+
+/* Intro: a centred "scroll" cue with a small mouse whose wheel rolls down. */
+.hero__base {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.hero__scroll {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+
+.hero__mouse {
+  position: relative;
+  width: 22px;
+  height: 34px;
+  border: 1.5px solid currentColor;
+  border-radius: 11px;
+}
+
+.hero__mouse span {
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: wheel 1.8s var(--ease-out) infinite;
+}
+
+.hero__scroll:hover .hero__mouse {
+  transform: translateY(3px);
+  transition: transform 0.4s var(--ease-out);
+}
+
+@keyframes wheel {
+  0% { transform: translateY(0); opacity: 1; }
+  60% { transform: translateY(10px); opacity: 0; }
+  61% { transform: translateY(0); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* Work list: every title ends in an arrow; the current one is solid and nudges forward. */
+.work__row a {
+  grid-template-columns: 2.6em minmax(0, 1fr) auto 30px;
+}
+
+.work__go {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-70);
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.work__row.is-active .work__go,
+.work__row a:hover .work__go {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.work__row.is-active .work__go svg {
+  animation: nudge 1.6s var(--ease-out) infinite;
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(-2px); }
+  50% { transform: translateX(2px); }
+}
+
+/* Each cover carries a small "Open project" tag, so the image reads as a link too. */
+.work__open {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--on-accent);
+  color: var(--accent);
+  font-size: var(--fs-small);
+  line-height: 1;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.work__slide:hover .work__open {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Footer: a line-drawn envelope before "chat"; it lifts and tilts when you point at the line. */
+.footer__envelope {
+  display: inline-block;
+  width: 0.62em;
+  vertical-align: 0.02em;
+  margin-right: 0.04em;
+}
+
+.footer__envelope svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.footer__envelope svg {
+  transition: transform 0.5s var(--ease-out);
+}
+
+.footer__chat:hover .footer__envelope svg {
+  transform: translateY(-0.08em) rotate(-8deg);
+}
+
+@media (max-width: 900px) {
+  .work__row a {
+    grid-template-columns: 2.2em minmax(0, 1fr) 30px;
+  }
+  .work__go {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+
 /* ---------- Reduced motion: no sliding, no lag, no animation ---------- */
 
 @media (prefers-reduced-motion: reduce) {
