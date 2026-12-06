@@ -60,6 +60,8 @@ const photos = defineCollection({
   schema: z.object({
     id: z.string(), // file path relative to src/assets/photos, e.g. "hiking/rinjani.jpg"
     caption: z.string().optional(),
+    /** What the photo shows, for screen readers. Falls back to the caption. */
+    alt: z.string().optional(),
     album: z.string().optional(),
     date: z.coerce.date().optional(),
   }),

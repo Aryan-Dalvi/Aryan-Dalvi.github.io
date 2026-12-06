@@ -1186,7 +1186,7 @@ ul {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   object-fit: cover;
   background: var(--blob-mid);
 }
