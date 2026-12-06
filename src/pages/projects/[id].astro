@@ -65,7 +65,7 @@ const hasBody = Boolean(project.body?.trim());
 
     {
       d.cover && (
-        <figure class="cover" data-tracker data-tracker-label={d.title}>
+        <figure class="cover" data-tracker data-tracker-label={d.title} data-tracker-meta={[d.org, year(d.date)].filter(Boolean).join('  ·  ')}>
           <div class="cover__frame" transition:name={`cover-${project.id}`}>
             <Image src={d.cover} alt="" widths={[800, 1200, 1600, 2000]} sizes="(min-width: 900px) 92vw, 100vw" loading="eager" fetchpriority="high" />
           </div>

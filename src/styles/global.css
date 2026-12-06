@@ -597,7 +597,7 @@ html.menu-open .cursor {
   border-top: 1px solid var(--line);
 }
 
-/* ---------- Work: scroll-driven reveal ---------- */
+/* ---------- Work: a pinned reel of covers ---------- */
 
 .work {
   position: relative;
@@ -680,27 +680,35 @@ html.menu-open .cursor {
 
 .work__stage {
   position: relative;
-  display: block;
   width: min(100%, calc((100vh - var(--nav-h) - 190px) * 1.6));
   aspect-ratio: 16 / 10;
   justify-self: end;
-  background: var(--card);
   overflow: hidden;
+  --gap: 28px;
 }
 
-.work__cover {
+/* All covers in one tall column; work.ts slides it so the scroll glides from cover to cover. */
+.work__reel {
   position: absolute;
   inset: 0;
+  will-change: transform;
+}
+
+.work__slide {
+  position: absolute;
+  left: 0;
+  top: calc(var(--i) * (100% + var(--gap)));
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: var(--card);
+}
+
+.work__slide img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.2s;
   view-transition-class: cover;
-}
-
-.work__cover.is-active {
-  opacity: 1;
 }
 
 .work__stage canvas,

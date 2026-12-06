@@ -1,8 +1,9 @@
 ---
 /**
- * Selected work: a pinned section you scroll through, one project at a time.
- * Left: every project, always visible and one click away (hover or focus previews it).
- * Right: the stage, where each cover is revealed with a blob-tracking mosaic (scripts/tracker.ts).
+ * Selected work: a pinned section you scroll through.
+ * Left: every project, always visible and one click away (hovering or focusing one glides to it).
+ * Right: the stage, a reel of covers that glides smoothly with the scroll. Pointing at a cover
+ * brings up the blob tracking (scripts/tracker.ts).
  */
 import { Image } from 'astro:assets';
 import { url } from '../lib/url';
@@ -34,6 +35,7 @@ const total = projects.length;
                 data-title={p.data.title}
                 data-tagline={p.data.tagline}
                 data-metric={p.data.metric ?? ''}
+                data-meta={[p.data.org, year(p.data.date)].filter(Boolean).join('  ·  ')}
                 data-astro-prefetch="viewport"
                 data-cursor="Read more"
               >
@@ -54,30 +56,35 @@ const total = projects.length;
         }
       </ol>
       <div class="work__stage-wrap">
-        <a
-          class="work__stage"
-          href={url(`/projects/${first.id}/`)}
-          data-work-stage
-          data-cursor="Read more"
-          tabindex="-1"
-          aria-hidden="true"
-        >
-          {
-            projects.map((p, i) =>
-              p.data.cover ? (
-                <Image
-                  class:list={['work__cover', { 'is-active': i === 0 }]}
-                  src={p.data.cover}
-                  alt=""
-                  widths={[800, 1200, 1600]}
-                  sizes="(min-width: 900px) 56vw, 100vw"
-                  data-work-cover={i}
-                />
-              ) : null,
-            )
-          }
-          <canvas></canvas>
-        </a>
+        <div class="work__stage" data-work-stage>
+          <div class="work__reel" data-work-reel>
+            {
+              projects.map((p, i) => (
+                <a
+                  class:list={['work__slide', { 'is-active': i === 0 }]}
+                  href={url(`/projects/${p.id}/`)}
+                  style={`--i:${i}`}
+                  data-work-slide={i}
+                  data-cursor="Read more"
+                  tabindex="-1"
+                  aria-hidden="true"
+                >
+                  {p.data.cover && (
+                    <Image
+                      src={p.data.cover}
+                      alt=""
+                      widths={[800, 1200, 1600]}
+                      sizes="(min-width: 900px) 56vw, 100vw"
+                      loading={i < 2 ? 'eager' : 'lazy'}
+                      data-work-cover={i}
+                    />
+                  )}
+                </a>
+              ))
+            }
+          </div>
+          <canvas aria-hidden="true"></canvas>
+        </div>
         <div class="work__caption label" aria-hidden="true">
           <span data-work-count>{pad(1)} / {pad(total)}</span>
           <p data-work-tagline>{first.data.tagline}</p>
