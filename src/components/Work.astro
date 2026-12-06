@@ -1,0 +1,90 @@
+---
+/**
+ * Selected work: a pinned section you scroll through, one project at a time.
+ * Left: every project, always visible and one click away (hover or focus previews it).
+ * Right: the stage, where each cover is revealed with a blob-tracking mosaic (scripts/tracker.ts).
+ */
+import { Image } from 'astro:assets';
+import { url } from '../lib/url';
+import { pad, year, type Project } from '../lib/content';
+
+interface Props {
+  projects: Project[];
+  index: string;
+}
+const { projects, index } = Astro.props;
+const first = projects[0];
+const total = projects.length;
+---
+<section class="work" id="work" data-work tabindex="-1" style={`--n:${total}`} aria-labelledby="work-title">
+  <div class="work__pin">
+    <div class="section-head">
+      <h2 id="work-title" class="label">{index} Selected work</h2>
+      <p class="label">Scroll through, or pick any project</p>
+    </div>
+    <div class="work__grid">
+      <ol class="work__list">
+        {
+          projects.map((p, i) => (
+            <li class:list={['work__row', { 'is-active': i === 0 }]}>
+              <a
+                href={url(`/projects/${p.id}/`)}
+                data-work-link
+                data-id={p.id}
+                data-title={p.data.title}
+                data-tagline={p.data.tagline}
+                data-metric={p.data.metric ?? ''}
+                data-astro-prefetch="viewport"
+                data-cursor="Read more"
+              >
+                <span class="work__num">{pad(i + 1)}</span>
+                <span class="work__title">{p.data.title}</span>
+                <span class="work__org">
+                  {[p.data.org, p.data.org?.includes(String(year(p.data.date))) ? null : year(p.data.date)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                <span class="sr-only">: {p.data.tagline}</span>
+                {p.data.cover && (
+                  <Image class="work__thumb" src={p.data.cover} alt="" widths={[480, 800]} sizes="100vw" />
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="work__stage-wrap">
+        <a
+          class="work__stage"
+          href={url(`/projects/${first.id}/`)}
+          data-work-stage
+          data-cursor="Read more"
+          tabindex="-1"
+          aria-hidden="true"
+        >
+          {
+            projects.map((p, i) =>
+              p.data.cover ? (
+                <Image
+                  class:list={['work__cover', { 'is-active': i === 0 }]}
+                  src={p.data.cover}
+                  alt=""
+                  widths={[800, 1200, 1600]}
+                  sizes="(min-width: 900px) 56vw, 100vw"
+                  data-work-cover={i}
+                />
+              ) : null,
+            )
+          }
+          <canvas></canvas>
+        </a>
+        <div class="work__caption label" aria-hidden="true">
+          <span data-work-count>{pad(1)} / {pad(total)}</span>
+          <p data-work-tagline>{first.data.tagline}</p>
+          <span class="work__metric" data-work-metric>{first.data.metric ?? ''}</span>
+        </div>
+      </div>
+    </div>
+    <div class="work__progress" aria-hidden="true"><span data-work-progress></span></div>
+  </div>
+</section>

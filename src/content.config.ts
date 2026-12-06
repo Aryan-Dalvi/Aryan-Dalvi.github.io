@@ -4,12 +4,12 @@ import { z } from 'astro/zod';
 
 /**
  * The site is organised as a story, not a list.
- * A *chapter* is one theme or period of your life ("Fixing my own dorm life", ...).
- * Every project and interest points at the chapter it belongs to, and the home page
- * walks the chapters in `order`, so the projects read as a flow.
+ * A *chapter* is one period of your life ("On the frontline at SCDF", ...).
+ * Every project points at the chapter it belongs to. The home page lists projects in
+ * story order (chapter order, then date), so they read as a path rather than a pile.
  */
 const chapters = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/chapters' }),
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/chapters' }),
   schema: z.object({
     title: z.string(),
     order: z.number(),
@@ -19,31 +19,33 @@ const chapters = defineCollection({
 });
 
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
       tagline: z.string(),
       chapter: reference('chapters'),
       date: z.coerce.date(),
+      /** Where it happened, shown beside the title: "SCDF", "NUS AISoc", "Visa LifeHack 2026". */
+      org: z.string().optional(),
+      /** One headline number, e.g. "4 h → 10 min a week". */
+      metric: z.string().optional(),
       // The storyline fields: why it started and what it changed out in the world.
-      spark: z.string().describe('The real-world moment or problem that started it'),
+      spark: z.string().optional().describe('The real-world moment or problem that started it'),
       impact: z.string().optional().describe('What changed for people because of it'),
       role: z.string().optional(),
       team: z.array(z.string()).default([]),
       stack: z.array(z.string()).default([]),
-      tags: z.array(z.string()).default([]),
-      links: z
-        .array(z.object({ label: z.string(), href: z.url() }))
-        .default([]),
+      links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
+      /** 16:10 image. Generated covers live in src/assets/covers/ (see scripts/covers.mjs). */
       cover: image().optional(),
-      featured: z.boolean().default(false),
       draft: z.boolean().default(false),
     }),
 });
 
+/** Personal interests. Files starting with "_" are ignored, so _example.md stays a template. */
 const interests = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/interests' }),
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/interests' }),
   schema: z.object({
     title: z.string(),
     blurb: z.string(),

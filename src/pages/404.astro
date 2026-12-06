@@ -1,8 +1,17 @@
 ---
-import { url } from '../lib/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
 ---
 <BaseLayout title="Not found">
-  <h1>Page not found</h1>
-  <p><a href={url('/')}>Back to the start of the story</a></p>
+  <section class="hero" aria-labelledby="nf-title">
+    <h1 id="nf-title" class="display">This page took a wrong turn.</h1>
+    <div class="hero__foot">
+      <p class="quote">The link may be old, or the page may have moved.</p>
+      <ul class="hero__links">
+        <li><a class="link" href={url('/')}>Back to the start</a></li>
+        <li><a class="link" href={url('/#work')}>See the work</a></li>
+      </ul>
+    </div>
+    <div class="hero__base label"><span>404</span></div>
+  </section>
 </BaseLayout>

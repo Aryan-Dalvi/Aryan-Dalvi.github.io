@@ -1,35 +1,84 @@
 ---
-import { url } from '../lib/url';
-import { render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import { getStory } from '../lib/content';
+import Work from '../components/Work.astro';
+import { getProjects, getStory } from '../lib/content';
+import { url } from '../lib/url';
 import { site } from '../data/site';
 
-const story = await getStory();
-const rendered = await Promise.all(story.map(async (s) => ({ ...s, Content: (await render(s.chapter)).Content })));
+const [projects, story, interests] = await Promise.all([
+  getProjects(),
+  getStory(),
+  getCollection('interests').then((all) => all.sort((a, b) => a.data.order - b.data.order)),
+]);
 ---
 <BaseLayout>
-  <section aria-labelledby="intro">
-    <h1 id="intro">{site.name}</h1>
-    <p>{site.headline}</p>
-    <p><a href={url('/resume/')}>Resume</a> · <a href={url('/projects/')}>All projects</a></p>
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="display">{site.hero.statement}</h1>
+    <div class="hero__foot">
+      <p class="quote">{site.hero.intro}</p>
+      <ul class="hero__links" aria-label="Quick links">
+        <li><a class="link" href={url(site.resumePath)} target="_blank" rel="noopener" data-cursor="Open PDF">Resume ↗</a></li>
+        {site.email && <li><a class="link" href={`mailto:${site.email}`}>Email</a></li>}
+        {site.social.map((s) => (
+          <li><a class="link" href={s.href} target="_blank" rel="noopener me">{s.label} ↗</a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="hero__base label">
+      <span>{site.location}</span>
+      <a class="link" href="#work" data-cursor="See work">{projects.length} projects below ↓</a>
+    </div>
   </section>
 
-  {rendered.map(({ chapter, projects, interests, Content }, i) => (
-    <section class="chapter" id={chapter.id} aria-labelledby={`ch-${chapter.id}`}>
-      <p class="muted">Chapter {i + 1}{chapter.data.period && <> · {chapter.data.period}</>}</p>
-      <h2 id={`ch-${chapter.id}`}>{chapter.data.title}</h2>
-      <p><em>{chapter.data.summary}</em></p>
-      <Content />
-      {projects.length > 0 && (
-        <ul class="card-list">
-          {projects.map((p) => <li><ProjectCard project={p} /></li>)}
+  <Work projects={projects} index="(01)" />
+
+  <section class="section" id="path" tabindex="-1" aria-labelledby="path-title">
+    <div class="section-head">
+      <h2 id="path-title" class="label">(02) The path so far</h2>
+      <p class="label">From a fire station to a lecture hall</p>
+    </div>
+    <ol class="path__list">
+      {
+        story.map(({ chapter, projects: chapterProjects }) => (
+          <li class="path__row">
+            <p class="path__period label">{chapter.data.period}</p>
+            <h3 class="path__title title">{chapter.data.title}</h3>
+            <div class="path__summary">
+              <p class="quote">{chapter.data.summary}</p>
+              {chapterProjects.length > 0 && (
+                <ul class="path__projects label" aria-label={`Projects from ${chapter.data.title}`}>
+                  {chapterProjects.map((p) => (
+                    <li>
+                      <a class="link" href={url(`/projects/${p.id}/`)}>
+                        {p.data.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  {
+    interests.length > 0 && (
+      <section class="section" id="outside" tabindex="-1" aria-labelledby="outside-title">
+        <div class="section-head">
+          <h2 id="outside-title" class="label">(03) Outside work</h2>
+        </div>
+        <ul class="interests">
+          {interests.map((i) => (
+            <li>
+              <h3 class="title">{i.data.title}</h3>
+              <p class="quote">{i.data.blurb}</p>
+            </li>
+          ))}
         </ul>
-      )}
-      {interests.length > 0 && (
-        <p class="muted">Off the keyboard: {interests.map((it) => it.data.title).join(', ')}</p>
-      )}
-    </section>
-  ))}
+      </section>
+    )
+  }
 </BaseLayout>

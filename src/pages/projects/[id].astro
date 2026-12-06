@@ -1,47 +1,129 @@
 ---
-import { url } from '../../lib/url';
-import { getEntry, render } from 'astro:content';
 import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getProjects } from '../../lib/content';
+import { getProjects, pad, year, type Project } from '../../lib/content';
+import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
-  // Pass neighbours so each project page links forward/back through the story.
-  return projects.map((project, i) => ({
+  return projects.map((project, index) => ({
     params: { id: project.id },
-    props: { project, newer: projects[i - 1], older: projects[i + 1] },
+    props: {
+      project,
+      index,
+      total: projects.length,
+      next: projects[(index + 1) % projects.length],
+    },
   }));
 }
-const { project, newer, older } = Astro.props;
-const { Content } = await render(project);
-const chapter = await getEntry(project.data.chapter);
+
+interface Props {
+  project: Project;
+  index: number;
+  total: number;
+  next: Project;
+}
+const { project, index, total, next } = Astro.props;
 const d = project.data;
+const chapter = await getEntry(d.chapter);
+const { Content } = await render(project);
+const hasBody = Boolean(project.body?.trim());
 ---
 <BaseLayout title={d.title} description={d.tagline}>
   <article>
-    <p class="muted"><a href={url(`/#${chapter.id}`)}>{chapter.data.title}</a></p>
-    <h1>{d.title}</h1>
-    <p>{d.tagline}</p>
-    {d.cover && <Image src={d.cover} alt="" width={1200} />}
+    <header class="project__head">
+      <p class="project__crumbs label">
+        <a class="link" href={url('/#work')} data-cursor="All work">← All work</a>
+        <span>{pad(index + 1)} / {pad(total)}</span>
+      </p>
+      <h1 class="display">{d.title}</h1>
+      <p class="quote project__tagline">{d.tagline}</p>
+      <dl class="project__meta label">
+        {d.org && <div><dt>Where</dt><dd>{d.org}</dd></div>}
+        <div><dt>When</dt><dd>{year(d.date)}</dd></div>
+        {d.role && <div><dt>Role</dt><dd>{d.role}</dd></div>}
+        {d.team.length > 0 && <div><dt>With</dt><dd>{d.team.join(', ')}</dd></div>}
+        {d.stack.length > 0 && <div><dt>Built with</dt><dd>{d.stack.join(', ')}</dd></div>}
+        {
+          d.links.length > 0 && (
+            <div>
+              <dt>Links</dt>
+              <dd>
+                {d.links.map((l, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <a class="link" href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>
+                  </>
+                ))}
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
 
-    <h2>Where it started</h2>
-    <p>{d.spark}</p>
-    {d.impact && (<><h2>What it changed</h2><p>{d.impact}</p></>)}
+    {
+      d.cover && (
+        <figure class="cover" data-tracker data-tracker-label={d.title}>
+          <div class="cover__frame" transition:name={`cover-${project.id}`}>
+            <Image src={d.cover} alt="" widths={[800, 1200, 1600, 2000]} sizes="(min-width: 900px) 92vw, 100vw" loading="eager" fetchpriority="high" />
+          </div>
+          <canvas aria-hidden="true" />
+        </figure>
+      )
+    }
 
-    <dl>
-      {d.role && (<><dt>Role</dt><dd>{d.role}</dd></>)}
-      {d.team.length > 0 && (<><dt>Team</dt><dd>{d.team.join(', ')}</dd></>)}
-      {d.stack.length > 0 && (<><dt>Built with</dt><dd>{d.stack.join(', ')}</dd></>)}
-    </dl>
-    {d.links.length > 0 && (
-      <ul class="tags">{d.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
-    )}
+    <div class="project__body">
+      {
+        d.spark && (
+          <section class="project__section">
+            <h2 class="label">The spark</h2>
+            <p class="lead">{d.spark}</p>
+          </section>
+        )
+      }
+      {
+        hasBody && (
+          <section class="project__section">
+            <h2 class="label">What it does</h2>
+            <div class="prose">
+              <Content />
+            </div>
+          </section>
+        )
+      }
+      {
+        d.impact && (
+          <section class="project__section">
+            <h2 class="label">Impact</h2>
+            <p class="lead accent">{d.impact}</p>
+          </section>
+        )
+      }
+      {
+        chapter && (
+          <section class="project__section">
+            <h2 class="label">Part of the path</h2>
+            <p class="quote">
+              <a class="link" href={url('/#path')} data-cursor="See the path">{chapter.data.title}</a>
+              {chapter.data.period && <span class="label"> · {chapter.data.period}</span>}
+            </p>
+          </section>
+        )
+      }
+    </div>
 
-    <Content />
+    {
+      next.id !== project.id && (
+        <nav class="project__next" aria-label="Next project">
+          <a href={url(`/projects/${next.id}/`)} data-cursor="Read more">
+            <span class="label">Next project · {pad(((index + 1) % total) + 1)} / {pad(total)}</span>
+            <span class="display">{next.data.title}</span>
+            <span class="quote">{next.data.tagline}</span>
+          </a>
+        </nav>
+      )
+    }
   </article>
-  <nav aria-label="More projects">
-    {older && <p>Before this: <a href={url(`/projects/${older.id}/`)}>{older.data.title}</a></p>}
-    {newer && <p>After this: <a href={url(`/projects/${newer.id}/`)}>{newer.data.title}</a></p>}
-  </nav>
 </BaseLayout>

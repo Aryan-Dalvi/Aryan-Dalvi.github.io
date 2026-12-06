@@ -1,21 +1,41 @@
 ---
-import { url } from '../lib/url';
 import fs from 'node:fs';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
 import { site } from '../data/site';
 
 const hasPdf = fs.existsSync(new URL('../../public/resume.pdf', import.meta.url));
 ---
-<BaseLayout title="Resume">
-  <h1>Resume</h1>
-  {hasPdf ? (
-    <>
-      <p><a href={url(site.resumePath)} download>Download PDF</a></p>
-      <object data={url(site.resumePath)} type="application/pdf" width="100%" height="900" aria-label="Resume PDF">
-        <p>Your browser can't show PDFs inline. <a href={url(site.resumePath)}>Open the resume</a>.</p>
-      </object>
-    </>
-  ) : (
-    <p class="muted">Resume coming soon.</p>
-  )}
+<BaseLayout title="Resume" description={`Resume of ${site.name}.`}>
+  <header class="resume__head">
+    <div>
+      <p class="label">Updated {site.resumeUpdated}</p>
+      <h1 class="display">Resume</h1>
+    </div>
+    {
+      hasPdf && (
+        <div class="resume__actions">
+          <a class="btn btn--solid" href={url(site.resumePath)} download="Aryan-Dalvi-Resume.pdf" data-cursor="Download">
+            Download PDF
+          </a>
+          <a class="btn" href={url(site.resumePath)} target="_blank" rel="noopener" data-cursor="Open PDF">
+            Open in a new tab ↗
+          </a>
+        </div>
+      )
+    }
+  </header>
+  {
+    hasPdf ? (
+      <div class="resume__frame">
+        <object data={url(site.resumePath)} type="application/pdf" aria-label="Resume (PDF)">
+          <p class="section quote">
+            Your browser can't show the PDF here. <a class="link" href={url(site.resumePath)}>Open the resume</a> instead.
+          </p>
+        </object>
+      </div>
+    ) : (
+      <p class="section quote">The resume is coming soon.</p>
+    )
+  }
 </BaseLayout>

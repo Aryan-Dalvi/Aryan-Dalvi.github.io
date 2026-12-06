@@ -1,13 +1,30 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
-import { getProjects } from '../../lib/content';
+import { getProjects, pad, year } from '../../lib/content';
+import { url } from '../../lib/url';
 
 const projects = await getProjects();
 ---
-<BaseLayout title="Projects" description="Everything I've built, newest first.">
-  <h1>Projects</h1>
-  <ul class="card-list">
-    {projects.map((p) => <li><ProjectCard project={p} /></li>)}
-  </ul>
+<BaseLayout title="All projects" description="Every project by Aryan Dalvi, in the order they happened.">
+  <section class="section" aria-labelledby="all-title">
+    <div class="section-head">
+      <h1 id="all-title" class="label">All projects</h1>
+      <p class="label">{projects.length} projects, in the order they happened</p>
+    </div>
+    <ol>
+      {
+        projects.map((p, i) => (
+          <li class="index__row">
+            <a href={url(`/projects/${p.id}/`)} data-cursor="Read more">
+              <span class="label">{pad(i + 1)}</span>
+              <span class="title">{p.data.title}</span>
+              <span class="tagline label">{p.data.tagline}</span>
+              <span class="org label">{p.data.org}</span>
+              <span class="label">{year(p.data.date)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
 </BaseLayout>

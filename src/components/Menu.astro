@@ -1,0 +1,52 @@
+---
+import { url } from '../lib/url';
+import { site } from '../data/site';
+import { getProjects, pad } from '../lib/content';
+
+const projects = await getProjects();
+const sections = [
+  { label: 'Work', href: url('/#work') },
+  { label: 'Path', href: url('/#path') },
+  { label: 'Resume', href: url('/resume/') },
+  { label: 'Contact', href: '#contact' },
+];
+---
+<div class="menu" id="menu" data-menu role="dialog" aria-modal="true" aria-label="Site menu" inert transition:persist="menu">
+  <div class="menu__inner">
+    <nav class="menu__primary" aria-label="Sections">
+      <ol>
+        {
+          sections.map((s, i) => (
+            <li style={`--i:${i}`}>
+              <a href={s.href} data-cursor="Go">
+                <span class="menu__num">{pad(i + 1)}</span>
+                <span>{s.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="menu__aside">
+      <section style="--i:4" aria-labelledby="menu-projects">
+        <h2 id="menu-projects">All projects</h2>
+        <ul class="menu__projects">
+          {projects.map((p) => (
+            <li><a class="link" href={url(`/projects/${p.id}/`)}>{p.data.title}</a></li>
+          ))}
+        </ul>
+      </section>
+      <section style="--i:5" aria-labelledby="menu-contact">
+        <h2 id="menu-contact">Get in touch</h2>
+        <ul>
+          {site.email && <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>}
+          {site.social.map((s) => (
+            <li><a class="link" href={s.href} target="_blank" rel="noopener me">{s.label} ↗</a></li>
+          ))}
+          <li><a class="link" href={url(site.resumePath)} target="_blank" rel="noopener" data-cursor="Open PDF">Resume (PDF) ↗</a></li>
+        </ul>
+      </section>
+      <p class="menu__foot" style="--i:6">Based in {site.location}. Press Esc to close.</p>
+    </div>
+  </div>
+</div>

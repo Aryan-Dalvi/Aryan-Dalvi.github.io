@@ -2,10 +2,12 @@
 title: "YearnOut"
 tagline: "An emergency response app I planned, pitched and deployed inside SCDF."
 chapter: 02-frontline
+# TODO (Aryan): the date is a placeholder; confirm when it launched. Spark: what problem on shift did YearnOut solve?
 date: 2025-06-01
-spark: "TODO (Aryan): what problem on shift did YearnOut solve?"
+org: "SCDF"
+metric: "5 → 181 users"
 impact: "Grew from a trial of 5 users to over 181 users across 6 fire shifts."
 role: "Planned, pitched, built and deployed"
 stack: ["Full-stack", "Firebase"]
+cover: ../../assets/covers/yearnout.png
 ---
-TODO: date is a placeholder; confirm when it launched.
