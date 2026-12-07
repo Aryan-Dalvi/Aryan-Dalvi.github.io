@@ -1,0 +1,39 @@
+---
+/*
+ * The name in ransom-note letters. Each letter is a scrap with its own font, paper and tilt; every
+ * 7 seconds the scraps flip over to new ones (scripts/ransom.ts), and a click reshuffles them at once.
+ * Screen readers just hear the name.
+ */
+import { cutLetters, cutStyle } from '../lib/ransom';
+
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+
+// How wide each letter's slot is, in em, so the name keeps its width whatever the fonts do.
+const WIDTH: Record<string, number> = { a: 0.8, r: 0.74, y: 0.74, n: 0.8, d: 0.78, l: 0.66, v: 0.76, i: 0.52 };
+const words = name.split(' ');
+const cuts = cutLetters(words.join(''));
+let k = 0;
+---
+<h1 class="ransom" aria-label={name}>
+  <button class="ransom__button" type="button" data-ransom title="Shuffle the letters">
+    {
+      words.map((word) => (
+        <span class="ransom__word" aria-hidden="true">
+          {[...word].map((ch) => {
+            const cut = cuts[k++];
+            return (
+              <span class="ransom__slot" style={`--w: ${WIDTH[ch.toLowerCase()] ?? 0.76}em`} data-letter={ch}>
+                <span class="ransom__cut" style={cutStyle(cut)}>
+                  <span class="ransom__glyph">{cut.upper ? ch.toUpperCase() : ch.toLowerCase()}</span>
+                </span>
+              </span>
+            );
+          })}
+        </span>
+      ))
+    }
+  </button>
+</h1>

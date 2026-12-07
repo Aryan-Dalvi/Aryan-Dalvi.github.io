@@ -1,89 +1,40 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Work from '../components/Work.astro';
-import Snaps from '../components/Snaps.astro';
-import { getProjects, getStory } from '../lib/content';
+import Layout from '../layouts/Layout.astro';
+import RansomName from '../components/RansomName.astro';
 import { url } from '../lib/url';
 import { site } from '../data/site';
 
-const [projects, story, interests] = await Promise.all([
-  getProjects(),
-  getStory(),
-  getCollection('interests').then((all) => all.sort((a, b) => a.data.order - b.data.order)),
-]);
+const year = new Date().getFullYear();
 ---
-<BaseLayout>
-  <section class="hero" id="intro" tabindex="-1" aria-labelledby="hero-title">
-    <Snaps />
-    <h1 id="hero-title" class="display">{site.hero.statement}</h1>
-    <div class="hero__foot">
-      <p class="quote">{site.hero.intro}</p>
-      <ul class="hero__links" aria-label="Quick links">
-        <li><a class="link" href={url(site.resumePath)} target="_blank" rel="noopener" data-cursor="Open PDF">Resume ↗</a></li>
-        {site.email && <li><a class="link" href={`mailto:${site.email}`}>Email</a></li>}
-        {site.social.map((s) => (
-          <li><a class="link" href={s.href} target="_blank" rel="noopener me">{s.label} ↗</a></li>
-        ))}
-      </ul>
-    </div>
-    <div class="hero__base label">
-      <span>{site.location}</span>
-      <a class="hero__scroll" href="#work" data-cursor="See work" aria-label={`Scroll to see ${projects.length} projects`}>
-        <span class="hero__mouse" aria-hidden="true"><span></span></span>
+<Layout>
+  <main>
+    <section class="intro" aria-label="Introduction">
+      <RansomName name={site.name} />
+      <div class="intro__lines">
+        <p><strong>Computer Science &amp; Maths</strong> at NUS.</p>
+        <p>I build <em>AI tools</em> that take the manual work off people.</p>
+        <p>Before this, a <em>Fire &amp; Rescue Officer</em> at SCDF.</p>
+        <p class="intro__aside">Smart Nation Scholar · Singapore</p>
+      </div>
+      <a class="intro__down" href="#contact" aria-label="Scroll down">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4v15M6 13l6 6 6-6"></path>
+        </svg>
       </a>
-      <span aria-hidden="true"></span>
-    </div>
-  </section>
+    </section>
 
-  <Work projects={projects} index="(01)" />
-
-  <section class="section" id="path" tabindex="-1" aria-labelledby="path-title">
-    <div class="section-head">
-      <h2 id="path-title" class="label">(02) The path so far</h2>
-      <p class="label">From a fire station to a lecture hall</p>
-    </div>
-    <ol class="path__list">
-      {
-        story.map(({ chapter, projects: chapterProjects }) => (
-          <li class="path__row">
-            <p class="path__period label">{chapter.data.period}</p>
-            <h3 class="path__title title">{chapter.data.title}</h3>
-            <div class="path__summary">
-              <p class="quote">{chapter.data.summary}</p>
-              {chapterProjects.length > 0 && (
-                <ul class="path__projects label" aria-label={`Projects from ${chapter.data.title}`}>
-                  {chapterProjects.map((p) => (
-                    <li>
-                      <a class="link" href={url(`/projects/${p.id}/`)}>
-                        {p.data.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  {
-    interests.length > 0 && (
-      <section class="section" id="outside" tabindex="-1" aria-labelledby="outside-title">
-        <div class="section-head">
-          <h2 id="outside-title" class="label">(03) Outside work</h2>
-        </div>
-        <ul class="interests">
-          {interests.map((i) => (
-            <li>
-              <h3 class="title">{i.data.title}</h3>
-              <p class="quote">{i.data.blurb}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-</BaseLayout>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Say hello</h2>
+      <ul class="contact__links">
+        {site.email && <li><a href={`mailto:${site.email}`}>email</a></li>}
+        {site.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener me">{s.label.toLowerCase()}</a></li>)}
+        <li><a href={url(site.resumePath)} target="_blank" rel="noopener">resume</a></li>
+      </ul>
+      <p class="contact__base">© {year} {site.name}</p>
+    </section>
+  </main>
+  <script>
+    import { initRansom } from '../scripts/ransom';
+    initRansom();
+  </script>
+</Layout>
