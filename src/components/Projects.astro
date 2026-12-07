@@ -1,0 +1,83 @@
+---
+/**
+ * The projects list. Each project starts as a card with its name on it. When the pointer comes onto
+ * its row, the card slides aside, the name steps out to the left, a demo clip plays inside the card
+ * (or the still drifts, when there is no clip yet), and the brief and skills appear on the right.
+ * Behaviour: scripts/projects.ts. On narrow screens everything is simply shown, stacked.
+ */
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { url } from '../lib/url';
+
+// Newest first.
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+/** The brief: the tagline, then what it changed, or else the first paragraph of the write-up. */
+function brief(p: (typeof projects)[number]): string {
+  const extra =
+    p.data.impact ??
+    (p.body ?? '')
+      .split(/\n\s*\n/)[0]
+      .split(/(?<=\.)\s+/)
+      .filter((s) => s.trim() && !/repository/i.test(s))
+      .join(' ');
+  return [p.data.tagline, extra].filter(Boolean).join(' ');
+}
+---
+<section class="works" id="projects" aria-labelledby="projects-title">
+  <h2 id="projects-title" class="works__title">Projects</h2>
+  <ol class="works__list">
+    {projects.map((p) => {
+      const link = p.data.links[0];
+      const skills = p.data.stack.length ? p.data.stack.join(', ') : p.data.org;
+      const id = `work-${p.id}`;
+      return (
+        <li class="work" data-work>
+          <article class="work__row" aria-labelledby={id} tabindex={link ? undefined : 0}>
+            <div class="work__card">
+              <div class="work__tilt" data-work-tilt>
+                <div class="work__media">
+                  {p.data.cover && (
+                    <Image
+                      class="work__still"
+                      src={p.data.cover}
+                      alt=""
+                      widths={[560, 840, 1280]}
+                      sizes="(max-width: 1079px) 92vw, 44vw"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  {p.data.video && (
+                    <video class="work__video" data-src={url(p.data.video)} muted loop playsinline preload="none" aria-hidden="true" />
+                  )}
+                </div>
+                <div class="work__scrim" aria-hidden="true"></div>
+                {link && (
+                  <a class="work__link" href={link.href} target="_blank" rel="noopener">
+                    <span class="sr-only">{link.label}: {p.data.title}</span>
+                  </a>
+                )}
+                {link && <span class="work__pill" aria-hidden="true">view {link.label.toLowerCase()} ↗</span>}
+              </div>
+            </div>
+            <h3 class="work__name" id={id}>{p.data.title}</h3>
+            <div class="work__details">
+              {link && (
+                <a class="work__arrow" href={link.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M7 6h7v7"></path></svg>
+                </a>
+              )}
+              <div class="work__text">
+                {skills && <p class="work__skills">{skills}</p>}
+                <p class="work__brief">{brief(p)}</p>
+              </div>
+            </div>
+          </article>
+        </li>
+      );
+    })}
+  </ol>
+</section>

@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { url } from '../lib/url';
 import { site } from '../data/site';
+import Projects from '../components/Projects.astro';
 
 const year = new Date().getFullYear();
 
@@ -45,12 +46,14 @@ const rays = Array.from({ length: 12 }, (_, i) => {
           </filter>
         ))}
       </svg>
-      <a class="intro__down" href="#contact" aria-label="Scroll down">
+      <a class="intro__down" href="#projects" aria-label="Scroll down">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 4v15M6 13l6 6 6-6"></path>
         </svg>
       </a>
     </section>
+
+    <Projects />
 
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <!-- The envelope and "chat" share one underline and one email link; crossing them sends
@@ -73,7 +76,9 @@ const rays = Array.from({ length: 12 }, (_, i) => {
   <script>
     import { initHomeRun } from '../scripts/homerun';
     import { initEnvelopes } from '../scripts/envelopes';
+    import { initProjects } from '../scripts/projects';
     initHomeRun();
+    initProjects();
     initEnvelopes();
   </script>
 </Layout>

@@ -39,6 +39,8 @@ const projects = defineCollection({
       links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
       /** 16:10 image. Generated covers live in src/assets/covers/ (see scripts/covers.mjs). */
       cover: image().optional(),
+      /** A demo or pitch clip that plays inside the card on hover: a path under public/, e.g. "/projects/gtfo.mp4". */
+      video: z.string().optional(),
       draft: z.boolean().default(false),
     }),
 });

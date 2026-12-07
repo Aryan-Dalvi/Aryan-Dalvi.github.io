@@ -7,6 +7,6 @@ org: "Personal"
 # TODO (Aryan): spark: what about your desk setup made you want this?
 stack: ["Python", "JavaScript", "iPhone"]
 cover: ../../assets/covers/tabletop.png
-draft: true
+draft: false
 ---
 The board is black on purpose: on a projector, black means no light, so only the cards light up the table. Work in progress.
