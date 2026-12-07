@@ -730,7 +730,7 @@ a:hover {
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.6);
+    transform: translate(18px, 20px) scale(0.6);
     transition:
       opacity 0.2s,
       transform 0.35s var(--ease-out);
@@ -778,7 +778,7 @@ a:hover {
 
   .work__card:hover .work__pill {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(18px, 20px) scale(1);
   }
 }
 
