@@ -371,6 +371,85 @@ a:hover {
   font-weight: 700;
 }
 
+/* "Let's chat": a step up from the body size. The envelope and "chat" sit under one underline; on hover
+   that line slides away to the right while a fresh one draws in from the left, and the envelope tilts. */
+.contact h2.chat {
+  margin-bottom: 22px;
+  font-size: clamp(22px, 1.9vw, 28px);
+}
+
+.chat__link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.08em;
+  text-decoration: none;
+}
+
+.chat__link::before,
+.chat__link::after {
+  content: '';
+  position: absolute;
+  left: 0.02em;
+  right: 0.02em;
+  bottom: -0.02em;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.chat__link::before {
+  transform-origin: 0 50%;
+  transition-delay: 0.2s;
+}
+
+.chat__link::after {
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+}
+
+.chat__link:hover::before,
+.chat__link:focus-visible::before {
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition-delay: 0s;
+}
+
+.chat__link:hover::after,
+.chat__link:focus-visible::after {
+  transform: none;
+  transform-origin: 0 50%;
+  transition-delay: 0.2s;
+}
+
+.chat__envelope {
+  display: inline-block;
+  width: 0.78em;
+  margin-right: 0.22em;
+  vertical-align: -0.02em;
+}
+
+.chat__envelope svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.chat__link:hover .chat__envelope svg,
+.chat__link:focus-visible .chat__envelope svg {
+  transform: translateY(-0.08em) rotate(-8deg);
+}
+
+/* The envelopes fly over the whole screen and never catch the pointer. */
+.envelopes {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .contact__links {
   display: flex;
   flex-wrap: wrap;
