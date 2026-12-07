@@ -1,8 +1,8 @@
 /**
  * The projects list (components/Projects.astro). Bringing the pointer onto a project's row (or
  * tabbing to it) opens it: the CSS slides the card aside and shows the brief, and this script plays
- * the demo clip inside the card, tilts the card a little towards the pointer and moves the
- * "view code" pill with it. Clips load only when their row comes near the screen.
+ * the demo clip inside the card, tilts the card a little towards the pointer, steers the rainbow
+ * shine with it and moves the "view project" pill along. Clips load only when their row comes near the screen.
  */
 const WIDE = window.matchMedia('(min-width: 1080px) and (hover: hover) and (pointer: fine)');
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -73,6 +73,8 @@ export function initProjects(): void {
       const y = (e.clientY - r.top) / r.height;
       tilt.style.setProperty('--px', `${Math.round(e.clientX - r.left)}px`);
       tilt.style.setProperty('--py', `${Math.round(e.clientY - r.top)}px`);
+      tilt.style.setProperty('--sx', x.toFixed(3));
+      tilt.style.setProperty('--sy', y.toFixed(3));
       if (REDUCED.matches) return;
       const cx = Math.max(-1, Math.min(1, x * 2 - 1));
       const cy = Math.max(-1, Math.min(1, y * 2 - 1));

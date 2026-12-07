@@ -8,5 +8,5 @@ org: "NUS AISoc"
 links:
   - { label: "Code", href: "https://github.com/NUSAISoc/countle-solver" }
 cover: ../../assets/covers/countle-solver.png
-draft: false
+draft: true
 ---

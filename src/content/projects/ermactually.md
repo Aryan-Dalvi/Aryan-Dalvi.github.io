@@ -7,6 +7,6 @@ org: "Personal"
 # TODO (Aryan): spark: what were you missing or forgetting that made you build this?
 stack: ["Python", "Telegram", "Obsidian", "Claude", "Canvas API"]
 cover: ../../assets/covers/ermactually.png
-draft: false
+draft: true
 ---
 Canvas assignments sync in on their own and get reminders, and handing in the work ticks them off. The repository is private, so there is no public link.

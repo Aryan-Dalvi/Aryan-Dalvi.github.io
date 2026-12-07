@@ -8,6 +8,6 @@ spark: "The night before Autonomous SG 2026, a groupmate sprained his ankle, and
 # TODO (Aryan): impact: hackathon result?  role: what did you build?
 stack: ["TypeScript", "Pose estimation", "Claude"]
 cover: ../../assets/covers/freesio.png
-draft: false
+draft: true
 ---
 Built on the NUS Hackers track. The repository is private, so there is no public link yet.

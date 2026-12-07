@@ -30,6 +30,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <!-- Arriving through the grid transition: keep the screen covered until the tiles open
+         (scripts/grid-transition.ts). The CSS lets go on its own after 1.5 s if the script never runs. -->
+    <script is:inline>
+      try {
+        if (sessionStorage.getItem('grid-transition') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+          document.documentElement.classList.add('grid-arriving');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <slot />

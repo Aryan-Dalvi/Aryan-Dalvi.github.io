@@ -77,6 +77,8 @@ const rays = Array.from({ length: 12 }, (_, i) => {
     import { initHomeRun } from '../scripts/homerun';
     import { initEnvelopes } from '../scripts/envelopes';
     import { initProjects } from '../scripts/projects';
+    import { initGridTransition } from '../scripts/grid-transition';
+    initGridTransition();
     initHomeRun();
     initProjects();
     initEnvelopes();

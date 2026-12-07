@@ -1,0 +1,116 @@
+---
+/**
+ * One page per project, opened from its card on the home page (through the grid transition in
+ * scripts/grid-transition.ts). Big title and the facts on top, then the demo clip or still, then
+ * the story: why it started, how it works, what it changed.
+ */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+  return all.map((p, i) => ({
+    params: { slug: p.id },
+    props: { project: p, next: all[(i + 1) % all.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+const { project: p, next } = Astro.props;
+const d = p.data;
+const year = d.date.getFullYear();
+// The write-up, minus the line about a private repository (the page already shows the links it has).
+const paragraphs = (p.body ?? '')
+  .split(/\n\s*\n/)
+  .map((s) => s.trim())
+  .filter(Boolean)
+  .map((s) =>
+    s
+      .split(/(?<=\.)\s+/)
+      .filter((x) => !/repository/i.test(x))
+      .join(' '),
+  )
+  .filter(Boolean);
+---
+<Layout title={d.title} description={d.tagline}>
+  <header class="topbar">
+    <a class="topbar__home" href={url('/')} data-grid-link>Aryan Dalvi</a>
+    <a class="topbar__back" href={url('/#projects')} data-grid-link>← all projects</a>
+  </header>
+
+  <main class="case">
+    <section class="case__head">
+      <h1 class="case__title">{d.title}</h1>
+      <div class="case__side">
+        <dl class="case__facts">
+          <div><dt>Year</dt><dd>{year}</dd></div>
+          {d.org && <div><dt>Where</dt><dd>{d.org}</dd></div>}
+          {d.role && <div><dt>Role</dt><dd>{d.role}</dd></div>}
+          {d.team.length > 0 && <div><dt>With</dt><dd>{d.team.join(', ')}</dd></div>}
+          {d.stack.length > 0 && (
+            <div>
+              <dt>Skills</dt>
+              <dd class="case__tags">{d.stack.map((s) => <span>{s}</span>)}</dd>
+            </div>
+          )}
+          {d.links.map((l) => (
+            <div>
+              <dt>{l.label}</dt>
+              <dd><a href={l.href} target="_blank" rel="noopener">{l.href.replace(/^https?:\/\/(www\.)?/, '')} ↗</a></dd>
+            </div>
+          ))}
+        </dl>
+        <p class="case__lede">{d.tagline}</p>
+      </div>
+    </section>
+
+    <figure class="case__hero">
+      {d.video ? (
+        <video src={url(d.video)} autoplay muted loop playsinline preload="auto" poster={d.cover?.src} aria-label={`${d.title} demo`}></video>
+      ) : (
+        d.cover && <Image src={d.cover} alt="" widths={[800, 1280, 1920]} sizes="(max-width: 1440px) 94vw, 1360px" loading="eager" />
+      )}
+    </figure>
+
+    <section class="case__story">
+      {d.metric && <p class="case__metric">{d.metric}</p>}
+      {d.spark && (
+        <div class="case__block">
+          <h2>Why</h2>
+          <p>{d.spark}</p>
+        </div>
+      )}
+      {paragraphs.length > 0 && (
+        <div class="case__block">
+          <h2>How it works</h2>
+          {paragraphs.map((t) => <p>{t}</p>)}
+        </div>
+      )}
+      {d.impact && (
+        <div class="case__block">
+          <h2>What it changed</h2>
+          <p>{d.impact}</p>
+        </div>
+      )}
+    </section>
+
+    {next.id !== p.id && (
+      <a class="case__next" href={url(`/projects/${next.id}/`)} data-grid-link>
+        <span class="case__next-label">Next project</span>
+        <span class="case__next-title">{next.data.title} →</span>
+      </a>
+    )}
+  </main>
+
+  <script>
+    import { initGridTransition } from '../../scripts/grid-transition';
+    initGridTransition();
+  </script>
+</Layout>

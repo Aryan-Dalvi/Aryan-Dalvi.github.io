@@ -11,6 +11,8 @@ stack: ["Python", "Manim", "LaTeX", "Reveal.js", "Pydantic"]
 links:
   - { label: "Code", href: "https://github.com/Aryan-Dalvi/manim-engineer" }
 cover: ../../assets/covers/manim-engineer.png
+# Rendered by manim-engineer itself from its softmax-temperature case (cases/e1_softmax_markdown).
+video: /projects/manim-engineer.mp4
 ---
 Give it an arXiv ID, a PDF, slides or a transcript. It plans each concept, writes the Manim code, checks it, and renders GIFs, clips and a presenter deck.
 
