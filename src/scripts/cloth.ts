@@ -193,6 +193,10 @@ function makeCloth(row: HTMLElement, tilt: HTMLElement): Cloth | null {
   // simulation state
   const h = new Float32Array(N); // height, px towards the viewer
   const v = new Float32Array(N);
+  // drag: the cloth near the pointer is pulled a few px along with it, then eases back
+  const dragX = new Float32Array(N);
+  const dragY = new Float32Array(N);
+  let lastPoke = { x: 0, y: 0, t: 0 };
   let bend = 0, bendV = 0;
   let zoom = 1, shiftX = 0, shiftY = 0, mixv = 0;
   let w = 0, hh = 0;
@@ -227,18 +231,32 @@ function makeCloth(row: HTMLElement, tilt: HTMLElement): Cloth | null {
     card: tilt,
     visible: false,
     poke(x, y, speed) {
-      // a soft push into the sheet under the pointer, stronger the faster it moves
-      const amt = clamp(speed, 0, 3) * 3.5;
-      if (amt < 0.05) return;
+      // A broad, soft push under the pointer, like orchestrated.nl's sheets: no small ripples,
+      // just a gentle bulge and a slight pull along the way the pointer moves.
+      const s = clamp(speed, 0, 3);
+      const now = performance.now();
+      let mx = (x - lastPoke.x) * w, my = (y - lastPoke.y) * hh;
+      const m = Math.hypot(mx, my);
+      const gap = now - lastPoke.t;
+      // no direction for the first move onto the card, or after a pause
+      if (gap > 120 || m < 0.5) mx = my = 0;
+      else (mx /= m), (my /= m);
+      lastPoke = { x, y, t: now };
+      // scaled by the time since the last move, so fast-reporting mice don't push harder
+      const k = s * (gap > 120 ? 1 : clamp(gap, 4, 33) / 16.7);
+      if (k < 0.02) return;
       const aspect = w / Math.max(1, hh);
-      const sig = 0.075;
+      const push = k * 0.22, pull = k * 0.45;
       for (let j = 0; j < NY; j++) {
         const gy = (j / (NY - 1) - y) / aspect;
         for (let i = 0; i < NX; i++) {
           const gx = i / (NX - 1) - x;
-          const d2 = (gx * gx + gy * gy) / (sig * sig);
-          if (d2 > 9) continue;
-          v[j * NX + i] -= amt * Math.exp(-d2);
+          const d2 = gx * gx + gy * gy;
+          const n = j * NX + i;
+          v[n] -= push * Math.exp(-d2 / 0.0625); // sigma 0.25 of the card
+          const g = pull * Math.exp(-d2 / 0.09); // sigma 0.3
+          dragX[n] += mx * g;
+          dragY[n] += my * g;
         }
       }
     },
@@ -255,13 +273,15 @@ function makeCloth(row: HTMLElement, tilt: HTMLElement): Cloth | null {
             const n = j * NX + i;
             const l = h[i > 0 ? n - 1 : n], r = h[i < NX - 1 ? n + 1 : n];
             const u = h[j > 0 ? n - NX : n], d = h[j < NY - 1 ? n + NX : n];
-            v[n] += 0.2 * (l + r + u + d - 4 * h[n]) - 0.014 * h[n];
-            v[n] *= 0.972;
+            v[n] += 0.2 * (l + r + u + d - 4 * h[n]) - 0.05 * h[n];
+            v[n] *= 0.88; // heavily damped, so it settles instead of shaking
           }
         }
         for (let n = 0; n < N; n++) {
           h[n] = clamp(h[n] + v[n], -34, 34);
-          energy += Math.abs(h[n]) + Math.abs(v[n]);
+          dragX[n] *= 0.92;
+          dragY[n] *= 0.92;
+          energy += Math.abs(h[n]) + Math.abs(v[n]) + Math.abs(dragX[n]) + Math.abs(dragY[n]);
         }
         // scroll flex: a spring towards the page's fling, so it overshoots a touch and settles
         bendV += (clamp(scrollBend, -26, 26) - bend) * 0.09;
@@ -301,10 +321,10 @@ function makeCloth(row: HTMLElement, tilt: HTMLElement): Cloth | null {
           const fx = (i / (NX - 1)) * 2 - 1;
           const l = h[i > 0 ? n - 1 : n], r = h[i < NX - 1 ? n + 1 : n];
           const u = h[j > 0 ? n - NX : n], d = h[j < NY - 1 ? n + NX : n];
-          // the sheet gathers a little towards its folds, which makes the edges ripple
-          off[n * 3] = (-(r - l) / (2 * cw)) * 12;
+          // the sheet gathers a little towards its folds and follows the pointer's pull, so the edges flex
+          off[n * 3] = (-(r - l) / (2 * cw)) * 5 + dragX[n];
           // scroll flex: the sides trail the middle, and the middle bows out towards the viewer
-          off[n * 3 + 1] = (-(d - u) / (2 * ch)) * 12 + bend * fx * fx * 0.55;
+          off[n * 3 + 1] = (-(d - u) / (2 * ch)) * 5 + dragY[n] + bend * fx * fx * 0.55;
           off[n * 3 + 2] = h[n] + Math.abs(bend) * (1 - fx * fx) * (1 - fy * fy) * 0.35;
         }
       }
