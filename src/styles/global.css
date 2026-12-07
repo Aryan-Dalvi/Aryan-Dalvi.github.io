@@ -1,33 +1,31 @@
 /*
- * A fresh start (Dec 2026): one quiet screen with the name in ransom-note letters, a few plain
- * lines under it, and an arrow that points down to the ways to get in touch.
+ * A fresh start (Dec 2026): one quiet screen with the name in cut-out object letters, ransom-note
+ * style, a few plain lines under it, and an arrow that points down to the ways to get in touch.
  */
 
-/* The ransom letters: tiny subsets holding only the letters of the name (public/fonts/ransom/). */
-@font-face { font-family: 'Abril Fatface'; src: url('/fonts/ransom/abril.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Bungee'; src: url('/fonts/ransom/bungee.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Rubik Mono One'; src: url('/fonts/ransom/rubikmono.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'UnifrakturMaguntia'; src: url('/fonts/ransom/fraktur.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Bangers'; src: url('/fonts/ransom/bangers.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Permanent Marker'; src: url('/fonts/ransom/marker.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Shrikhand'; src: url('/fonts/ransom/shrikhand.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Rye'; src: url('/fonts/ransom/rye.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Special Elite'; src: url('/fonts/ransom/elite.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Alfa Slab One'; src: url('/fonts/ransom/alfa.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Press Start 2P'; src: url('/fonts/ransom/pixel.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Playfair Display'; src: url('/fonts/ransom/playfair.woff2') format('woff2'); font-weight: 900; font-style: italic; font-display: block; }
-@font-face { font-family: 'Anton'; src: url('/fonts/ransom/anton.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Lobster'; src: url('/fonts/ransom/lobster.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
-@font-face { font-family: 'Bodoni Moda'; src: url('/fonts/ransom/bodoni.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: block; }
-@font-face { font-family: 'Fredoka'; src: url('/fonts/ransom/fredoka.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: block; }
-@font-face { font-family: 'DM Serif Display'; src: url('/fonts/ransom/dmserif.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+/* Jake Kee's typeface, Alte Haas Grotesk by Yann Le Coroller (freeware; licence beside the files).
+   Latin subsets of the regular and bold. */
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  src: url('/fonts/alte-haas-grotesk/AlteHaasGrotesk-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  src: url('/fonts/alte-haas-grotesk/AlteHaasGrotesk-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --bg: #fbfbf9;
   --ink: #17191a;
   --muted: #6a6e73;
   --line: rgb(23 25 26 / 0.14);
-  --font: 'Inter Tight Variable', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Alte Haas Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -93,7 +91,7 @@ a:hover {
 }
 
 .intro__lines strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .intro__lines em {
@@ -156,11 +154,11 @@ a:hover {
   }
 }
 
-/* ---------- The name, in ransom-note letters ---------- */
+/* ---------- The name, in cut-out object letters ---------- */
 
 .ransom {
   margin: 0;
-  font-size: clamp(52px, 7.4vw, 104px);
+  font-size: clamp(54px, 7.2vw, 108px);
   font-weight: 400;
   line-height: 1;
 }
@@ -169,49 +167,54 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.05em 0.36em;
-  padding: 0.08em 0.1em;
+  gap: 0.06em 0.4em;
+  padding: 0.06em 0.12em;
   border: 0;
+  border-radius: 0.12em;
   background: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .ransom__word {
   display: flex;
+  gap: 0.02em;
 }
 
 .ransom__slot {
   display: grid;
   place-items: center;
   width: var(--w);
-  height: 1.12em;
+  height: calc(var(--letter-h) + 0.06em);
   perspective: 4em;
 }
 
-.ransom__cut {
-  display: grid;
-  place-items: center;
-  min-width: 86%;
-  height: 100%;
-  padding: 0 0.05em;
-  background: var(--paper);
-  color: var(--paper-ink);
-  clip-path: var(--clip);
-  filter: drop-shadow(var(--shadow));
+.ransom__img {
+  display: block;
+  width: auto;
+  height: var(--letter-h);
+  max-width: none;
+  filter: drop-shadow(0 0.025em 0.03em rgb(23 25 26 / 0.22));
   transform: translateY(var(--dy)) rotate(var(--rot));
+  transition: transform 0.3s var(--ease-out);
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.ransom__glyph {
-  font-family: var(--family), serif;
-  font-size: calc(0.82em * var(--scale));
-  font-weight: var(--weight);
-  font-style: var(--style);
-  line-height: 1;
+/* A hint that the name can be clicked: the letters lift and lean a little further. */
+@media (hover: hover) {
+  .ransom__button:hover .ransom__img {
+    transform: translateY(calc(var(--dy) - 0.04em)) rotate(calc(var(--rot) * 1.6));
+  }
 }
 
-.ransom__slot.is-flipping .ransom__cut {
+.ransom__button:active .ransom__img {
+  transform: translateY(var(--dy)) rotate(var(--rot)) scale(0.96);
+}
+
+.ransom__slot.is-flipping .ransom__img {
   animation: flip 0.36s ease-in-out;
 }
 
@@ -224,6 +227,13 @@ a:hover {
   }
   100% {
     transform: translateY(var(--dy)) rotate(var(--rot)) rotateY(0);
+  }
+}
+
+/* Phones: each word on its own line, as big as fits. */
+@media (max-width: 640px) {
+  .ransom {
+    font-size: min(15vw, 84px);
   }
 }
 
@@ -243,7 +253,7 @@ a:hover {
 .contact h2 {
   margin: 0 0 18px;
   font-size: clamp(16px, 1.3vw, 20px);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .contact__links {
@@ -273,7 +283,10 @@ a:hover {
   }
   .intro__down,
   .boil,
-  .ransom__slot.is-flipping .ransom__cut {
+  .ransom__slot.is-flipping .ransom__img {
     animation: none;
+  }
+  .ransom__img {
+    transition: none;
   }
 }

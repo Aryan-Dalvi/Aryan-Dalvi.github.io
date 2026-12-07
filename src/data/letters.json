@@ -1,0 +1,181 @@
+{
+  "height": 280,
+  "letters": {
+    "a": [
+      {
+        "src": "/letters/a-1.webp",
+        "w": 256,
+        "h": 280
+      },
+      {
+        "src": "/letters/a-2.webp",
+        "w": 252,
+        "h": 280
+      },
+      {
+        "src": "/letters/a-3.webp",
+        "w": 283,
+        "h": 280
+      },
+      {
+        "src": "/letters/a-4.webp",
+        "w": 284,
+        "h": 280
+      }
+    ],
+    "r": [
+      {
+        "src": "/letters/r-1.webp",
+        "w": 193,
+        "h": 280
+      },
+      {
+        "src": "/letters/r-2.webp",
+        "w": 212,
+        "h": 280
+      },
+      {
+        "src": "/letters/r-3.webp",
+        "w": 256,
+        "h": 280
+      },
+      {
+        "src": "/letters/r-4.webp",
+        "w": 212,
+        "h": 280
+      }
+    ],
+    "y": [
+      {
+        "src": "/letters/y-1.webp",
+        "w": 267,
+        "h": 280
+      },
+      {
+        "src": "/letters/y-2.webp",
+        "w": 208,
+        "h": 280
+      },
+      {
+        "src": "/letters/y-3.webp",
+        "w": 259,
+        "h": 280
+      },
+      {
+        "src": "/letters/y-4.webp",
+        "w": 256,
+        "h": 280
+      }
+    ],
+    "n": [
+      {
+        "src": "/letters/n-1.webp",
+        "w": 236,
+        "h": 280
+      },
+      {
+        "src": "/letters/n-2.webp",
+        "w": 240,
+        "h": 280
+      },
+      {
+        "src": "/letters/n-3.webp",
+        "w": 221,
+        "h": 280
+      },
+      {
+        "src": "/letters/n-4.webp",
+        "w": 237,
+        "h": 280
+      }
+    ],
+    "d": [
+      {
+        "src": "/letters/d-1.webp",
+        "w": 187,
+        "h": 280
+      },
+      {
+        "src": "/letters/d-2.webp",
+        "w": 203,
+        "h": 280
+      },
+      {
+        "src": "/letters/d-3.webp",
+        "w": 245,
+        "h": 280
+      },
+      {
+        "src": "/letters/d-4.webp",
+        "w": 243,
+        "h": 280
+      }
+    ],
+    "l": [
+      {
+        "src": "/letters/l-1.webp",
+        "w": 194,
+        "h": 280
+      },
+      {
+        "src": "/letters/l-2.webp",
+        "w": 192,
+        "h": 280
+      },
+      {
+        "src": "/letters/l-3.webp",
+        "w": 208,
+        "h": 280
+      },
+      {
+        "src": "/letters/l-4.webp",
+        "w": 204,
+        "h": 280
+      }
+    ],
+    "v": [
+      {
+        "src": "/letters/v-1.webp",
+        "w": 240,
+        "h": 280
+      },
+      {
+        "src": "/letters/v-2.webp",
+        "w": 253,
+        "h": 280
+      },
+      {
+        "src": "/letters/v-3.webp",
+        "w": 218,
+        "h": 280
+      },
+      {
+        "src": "/letters/v-4.webp",
+        "w": 273,
+        "h": 280
+      }
+    ],
+    "i": [
+      {
+        "src": "/letters/i-1.webp",
+        "w": 97,
+        "h": 280
+      },
+      {
+        "src": "/letters/i-2.webp",
+        "w": 149,
+        "h": 280
+      },
+      {
+        "src": "/letters/i-3.webp",
+        "w": 142,
+        "h": 280
+      },
+      {
+        "src": "/letters/i-4.webp",
+        "w": 82,
+        "h": 280
+      }
+    ]
+  }
+}
