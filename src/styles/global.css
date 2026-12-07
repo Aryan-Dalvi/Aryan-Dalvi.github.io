@@ -94,18 +94,20 @@ a:hover {
    third nudged right, so the block zigzags instead of sitting as a neat centred stack. */
 .intro__lines p:nth-child(2) {
   position: relative;
-  left: -3.4em;
+  left: -1em;
 }
 
-.intro__lines p:nth-child(3) {
+.intro__lines p:nth-child(3),
+.intro__lines p:nth-child(4) {
   position: relative;
-  left: 3.3em;
+  left: 0.9em;
 }
 
 /* Phones: a smaller zigzag so the long last line stays on screen. */
 @media (max-width: 600px) {
-  .intro__lines p:nth-child(2) { left: -1em; }
-  .intro__lines p:nth-child(3) { left: 0.6em; }
+  .intro__lines p:nth-child(2) { left: -0.8em; }
+  .intro__lines p:nth-child(3),
+  .intro__lines p:nth-child(4) { left: 0.6em; }
 }
 
 /* The name: big, crisp capitals over the three lines (no boil, which tears thick strokes). */
