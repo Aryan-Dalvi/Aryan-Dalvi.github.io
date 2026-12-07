@@ -154,6 +154,121 @@ a:hover {
   }
 }
 
+/* ---------- "home run?" ---------- */
+
+/* Instrument Serif italic (OFL) for the toggle; JetBrains Mono (OFL) for the ASCII ballgame. */
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif/InstrumentSerif-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono/JetBrainsMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.intro > :not(.homerun) {
+  position: relative;
+  z-index: 1;
+}
+
+.intro > .intro__down {
+  position: absolute;
+}
+
+.homerun {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  text-align: left;
+}
+
+/* The drawing is laid out on a 1440 x 900 sheet; the script scales it to fit the intro. */
+.homerun__stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  transform-origin: 0 0;
+}
+
+.homerun__layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: pre;
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
+}
+
+.homerun__layer--ink { color: var(--ink); }
+.homerun__layer--wood { color: #9a5a22; }
+.homerun__layer--red { color: #d33a2c; }
+.homerun__layer--blue { color: #2c5bc4; }
+.homerun__layer--orange { color: #df7a12; }
+.homerun__layer--green { color: #1d9455; }
+.homerun__layer--muted { color: var(--muted); font-weight: 400; }
+
+.homerun-toggle {
+  position: absolute;
+  top: 8px;
+  right: 20px;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+
+.intro > .homerun-toggle {
+  position: absolute;
+  z-index: 2;
+}
+
+.homerun-toggle:hover,
+.homerun-toggle[aria-pressed='true'] {
+  text-decoration-color: currentColor;
+}
+
+/* Laptop first: the ballgame needs a wide screen, so on phones the toggle stays out of the way for now. */
+@media (max-width: 720px) {
+  .homerun-toggle,
+  .homerun {
+    display: none;
+  }
+}
+
 /* ---------- The name, in cut-out object letters ---------- */
 
 .ransom {

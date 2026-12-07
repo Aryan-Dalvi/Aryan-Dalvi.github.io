@@ -9,6 +9,15 @@ const year = new Date().getFullYear();
 <Layout>
   <main>
     <section class="intro" aria-label="Introduction">
+      <!-- "home run?": an ASCII ballgame drawn behind the words (scripts/homerun.ts). -->
+      <div class="homerun" aria-hidden="true">
+        <div class="homerun__stage" data-homerun-stage hidden>
+          {['ink', 'wood', 'red', 'blue', 'orange', 'green', 'muted'].map((l) => <pre class={`homerun__layer homerun__layer--${l}`} data-layer={l}></pre>)}
+        </div>
+      </div>
+      <button class="homerun-toggle" type="button" aria-pressed="false" data-homerun-toggle>
+        <span data-homerun-label>home run?</span>
+      </button>
       <RansomName name={site.name} />
       <div class="intro__lines boil">
         <p><strong>Computer Science &amp; Maths</strong> at NUS.</p>
@@ -44,6 +53,8 @@ const year = new Date().getFullYear();
   </main>
   <script>
     import { initRansom } from '../scripts/ransom';
+    import { initHomeRun } from '../scripts/homerun';
     initRansom();
+    initHomeRun();
   </script>
 </Layout>
