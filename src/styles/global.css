@@ -100,9 +100,30 @@ a:hover {
   font-style: italic;
 }
 
-.intro__aside {
-  margin-top: 1.2em !important;
-  color: var(--muted);
+/* "Boiling" ink: the text steps through three slightly different wobbles about eight times a second,
+   like hand-drawn animation where every frame is redrawn. The filters live in the page's SVG. */
+.boil {
+  filter: url(#boil-0);
+  animation: boil 0.36s steps(1) infinite;
+}
+
+@keyframes boil {
+  0% {
+    filter: url(#boil-0);
+  }
+  33.33% {
+    filter: url(#boil-1);
+  }
+  66.66% {
+    filter: url(#boil-2);
+  }
+}
+
+.boil-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
 .intro__title {
@@ -251,6 +272,7 @@ a:hover {
     scroll-behavior: auto;
   }
   .intro__down,
+  .boil,
   .ransom__slot.is-flipping .ransom__cut {
     animation: none;
   }

@@ -10,12 +10,21 @@ const year = new Date().getFullYear();
   <main>
     <section class="intro" aria-label="Introduction">
       <RansomName name={site.name} />
-      <div class="intro__lines">
+      <div class="intro__lines boil">
         <p><strong>Computer Science &amp; Maths</strong> at NUS.</p>
         <p>I build <em>AI tools</em> that take the manual work off people.</p>
         <p>Before this, a <em>Fire &amp; Rescue Officer</em> at SCDF.</p>
-        <p class="intro__aside">Smart Nation Scholar · Singapore</p>
       </div>
+      <!-- Three slightly different wobbles of the same ink; the text steps through them (see .boil). -->
+      <svg class="boil-filters" aria-hidden="true" focusable="false">
+        {[11, 23, 37].map((seed, i) => (
+          <filter id={`boil-${i}`} x="-2%" y="-10%" width="104%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.045 0.09" numOctaves="2" seed={seed} result="noise" />
+            <feMorphology in="SourceGraphic" operator="dilate" radius="0.2" result="ink" />
+            <feDisplacementMap in="ink" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        ))}
+      </svg>
       <a class="intro__down" href="#contact" aria-label="Scroll down">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 4v15M6 13l6 6 6-6"></path>
