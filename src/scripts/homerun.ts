@@ -62,7 +62,7 @@ export function initHomeRun() {
   const measure = () => {
     if (!E || !grid) return;
     const S = stage.getBoundingClientRect();
-    const els = ['.intro__lines', '.intro__down', '[data-homerun-toggle]']
+    const els = ['.intro__name', '.intro__lines', '.intro__down', '[data-homerun-toggle]']
       .map((sel) => intro.querySelector(sel))
       .filter((el): el is Element => !!el);
     const rects = els.map((el) => {

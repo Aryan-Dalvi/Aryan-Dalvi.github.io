@@ -86,16 +86,19 @@ a:hover {
   line-height: 1.7;
 }
 
-.intro__lines p,
-.intro__name {
+.intro__lines p {
   margin: 0;
 }
 
-/* The name is just the first line, in the same plain type as the rest. */
+/* The name: big, crisp capitals over the three lines (no boil, which tears thick strokes). */
 .intro__name {
-  font-size: inherit;
-  font-weight: 400;
-  line-height: inherit;
+  margin: 0 0 calc(-1 * clamp(4px, 1.5vh, 16px));
+  font-size: clamp(48px, 7.5vw, 120px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .intro__lines strong {
