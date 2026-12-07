@@ -471,6 +471,20 @@ a:hover {
   object-fit: cover;
 }
 
+.work__media--contain {
+  background: #000;
+}
+
+.work__media--contain .work__still,
+.work__media--contain .work__video {
+  object-fit: contain;
+}
+
+/* The video's own letterbox must be opaque, or the still shows through above and below it. */
+.work__media--contain .work__video {
+  background: #000;
+}
+
 .work__video {
   opacity: 0;
   transition: opacity 0.35s;
@@ -525,11 +539,12 @@ a:hover {
 
   .work__row {
     --card-w: min(44cqw, 680px);
-    --card-h: calc(var(--card-w) * 0.625);
+    /* slsh.studio's cards: about 44% of the page wide and 5:4 (634 x 507 at 1440px) */
+    --card-h: calc(var(--card-w) * 0.8);
     --shift: min(8cqw, 124px);
     --pad: clamp(28px, 4cqw, 64px);
     --gap: clamp(28px, 2.6cqw, 44px);
-    --row-pad: clamp(28px, 3.4cqw, 52px);
+    --row-pad: clamp(28px, 4.2cqw, 64px);
     position: relative;
     display: block;
     max-width: none;

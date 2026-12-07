@@ -41,6 +41,8 @@ const projects = defineCollection({
       cover: image().optional(),
       /** A demo or pitch clip that plays inside the card on hover: a path under public/, e.g. "/projects/gtfo.mp4". */
       video: z.string().optional(),
+      // 'contain' shows the whole frame on black (for clips whose edges matter, like manim renders)
+      mediaFit: z.enum(['cover', 'contain']).optional(),
       draft: z.boolean().default(false),
     }),
 });

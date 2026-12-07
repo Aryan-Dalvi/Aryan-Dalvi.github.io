@@ -39,7 +39,7 @@ function brief(p: (typeof projects)[number]): string {
           <article class="work__row" aria-labelledby={id}>
             <div class="work__card">
               <div class="work__tilt" data-work-tilt>
-                <div class="work__media">
+                <div class={`work__media${p.data.mediaFit === "contain" ? " work__media--contain" : ""}`}>
                   {p.data.cover && (
                     <Image
                       class="work__still"
