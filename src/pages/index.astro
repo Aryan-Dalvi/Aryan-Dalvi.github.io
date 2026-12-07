@@ -63,7 +63,6 @@ const rays = Array.from({ length: 12 }, (_, i) => {
           ></span>chat</a>
       </h2>
       <ul class="contact__links">
-        {site.email && <li><a href={`mailto:${site.email}`}>email</a></li>}
         {site.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener me">{s.label.toLowerCase()}</a></li>)}
         <li><a href={url(site.resumePath)} target="_blank" rel="noopener">resume</a></li>
       </ul>
