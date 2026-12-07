@@ -459,7 +459,7 @@ a:hover {
 }
 
 .work__scrim,
-.work__shine,
+.work__sheen,
 .work__pill,
 .work__arrow {
   display: none;
@@ -545,7 +545,9 @@ a:hover {
     aspect-ratio: auto;
     border-radius: 12px;
     box-shadow: 0 1px 2px rgb(23 25 26 / 0.08);
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    /* --lift (scripts/projects.ts) raises the card a touch as it opens, like a sheet picked up */
+    transform: rotateX(calc(var(--rx, 0deg) + var(--lift, 0) * 2.5deg))
+      rotateY(calc(var(--ry, 0deg) - var(--lift, 0) * 1.5deg)) scale(calc(1 + var(--lift, 0) * 0.015));
     transition:
       transform 0.5s var(--ease-out),
       box-shadow 0.6s var(--ease-out);
@@ -555,70 +557,62 @@ a:hover {
     transition: transform 0.9s var(--ease-out);
   }
 
-  /* The rainbow shine: a glossy, pink-to-cyan holographic film over the card. It flares up as the card
-     opens, then settles to a soft sheen that slides with the pointer; it fades back once a clip plays. */
-  .work__shine {
+  /* The sheen, after slsh.studio's cards: as a card opens it lifts and bends like a sheet of glossy
+     paper, and for about a second the bends catch a little light. A slate-to-white gloss, faint thin-film
+     tints (violet, magenta, blue, green) and the sheet's dot lattice show only in those bends, then fade
+     as the card settles flat. scripts/projects.ts drives --lift (0 flat, 1 most bent), --motion (pointer
+     speed) and where the bends are (--b1x ... --b3y). */
+  .work__sheen {
     display: block;
     position: absolute;
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    opacity: 0;
-    mix-blend-mode: color-dodge;
-    background:
-      radial-gradient(
-        circle at calc(var(--sx, 0.5) * 100%) calc(var(--sy, 0.5) * 100%),
-        rgb(255 255 255 / 0.5),
-        transparent 42%
-      ),
-      linear-gradient(
-        118deg,
-        #ff5fd2 0%,
-        #8f6bff 18%,
-        #39e1ff 36%,
-        #a8ff7a 52%,
-        #ffd84d 66%,
-        #ff7ab6 82%,
-        #8f6bff 100%
-      );
-    background-size:
-      100% 100%,
-      280% 280%;
-    background-position:
-      0 0,
-      calc(var(--sx, 0.5) * 100%) calc(var(--sy, 0.5) * 100%);
-    transition: opacity 0.5s;
+    --bends:
+      radial-gradient(38% 46% at var(--b1x, 12%) var(--b1y, 18%), #000, transparent 72%),
+      radial-gradient(34% 40% at var(--b2x, 88%) var(--b2y, 30%), #000, transparent 72%),
+      radial-gradient(40% 44% at var(--b3x, 60%) var(--b3y, 92%), #000, transparent 72%);
   }
 
-  /* fine dots, like the print on a holographic sticker */
-  .work__shine::after {
-    content: '';
+  .work__sheen i {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgb(255 255 255 / 0.55) 0.7px, transparent 1.3px);
-    background-size: 8px 8px;
-    mix-blend-mode: overlay;
   }
 
-  .work__row.is-open .work__shine {
-    opacity: 0.22;
-    animation: holo-flare 1.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* thin-film tints, kept faint */
+  .sheen__film {
+    background:
+      radial-gradient(38% 46% at var(--b1x, 12%) var(--b1y, 18%), #7b2fd0, transparent 72%),
+      radial-gradient(34% 40% at var(--b2x, 88%) var(--b2y, 30%), #2b45c8, transparent 72%),
+      radial-gradient(40% 44% at var(--b3x, 60%) var(--b3y, 92%), #1f9a5a, transparent 72%),
+      radial-gradient(30% 34% at var(--b4x, 92%) var(--b4y, 88%), #c8306e, transparent 72%);
+    mix-blend-mode: soft-light;
+    opacity: calc(var(--lift, 0) * 0.3);
   }
 
-  .work__row.is-playing .work__shine {
-    opacity: 0.12;
+  /* gloss: the cool slate-to-white studio light, strongest towards the pointer */
+  .sheen__gloss {
+    background: radial-gradient(
+      60% 70% at calc(var(--sx, 0.7) * 100%) calc(var(--sy, 0.2) * 100%),
+      rgb(238 241 246 / 0.55),
+      rgb(106 113 128 / 0.18) 55%,
+      transparent 80%
+    );
+    mix-blend-mode: screen;
+    -webkit-mask-image: var(--bends);
+    mask-image: var(--bends);
+    opacity: calc(var(--lift, 0) * 0.5);
   }
 
-  @keyframes holo-flare {
-    0% {
-      opacity: 0;
-    }
-    28% {
-      opacity: 0.72;
-    }
-    100% {
-      opacity: 0.22;
-    }
+  /* the sheet's dot lattice, light on dark and dark on light, only in the bends */
+  .sheen__dots {
+    background-image: radial-gradient(circle, #fff 1.1px, transparent 1.7px);
+    background-size: 16px 16px;
+    background-position: 8px 8px;
+    mix-blend-mode: difference;
+    -webkit-mask-image: var(--bends);
+    mask-image: var(--bends);
+    opacity: calc(min(1, var(--lift, 0) * 1.8 + var(--motion, 0) * 0.5) * 0.32);
   }
 
   /* A soft shade at the bottom so the name reads on any picture; it lifts when the card opens. */
@@ -765,9 +759,6 @@ a:hover {
   }
   .work__row.is-open .work__still {
     transform: none;
-  }
-  .work__row.is-open .work__shine {
-    animation: none;
   }
 }
 

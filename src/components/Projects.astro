@@ -2,7 +2,7 @@
 /**
  * The projects list. Each project starts as a card with its name on it. When the pointer comes onto
  * its row, the card slides aside, the name steps out to the left, a demo clip plays inside the card
- * (or the still drifts, when there is no clip yet) under a brief rainbow shine, and the brief and
+ * (or the still drifts, when there is no clip yet) under a brief glossy sheen, and the brief and
  * skills appear on the right. Clicking opens the project's own page through the grid transition.
  * Behaviour: scripts/projects.ts. On narrow screens everything is simply shown, stacked.
  */
@@ -55,7 +55,7 @@ function brief(p: (typeof projects)[number]): string {
                     <video class="work__video" data-src={url(p.data.video)} muted loop playsinline preload="none" aria-hidden="true" />
                   )}
                 </div>
-                <div class="work__shine" aria-hidden="true"></div>
+                <div class="work__sheen" aria-hidden="true"><i class="sheen__film"></i><i class="sheen__gloss"></i><i class="sheen__dots"></i></div>
                 <div class="work__scrim" aria-hidden="true"></div>
                 <a class="work__link" href={page} data-grid-link>
                   <span class="sr-only">View project: {p.data.title}</span>
