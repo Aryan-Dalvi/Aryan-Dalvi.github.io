@@ -1125,3 +1125,12 @@ html.grid-arriving::before {
     transition: none;
   }
 }
+
+/* Light covers (YearnOut's white app icon): keep the white clean and set the name in ink. */
+.work__row--light .work__scrim {
+  display: none;
+}
+
+.work__row--light:not(.is-open) .work__name {
+  color: var(--ink);
+}

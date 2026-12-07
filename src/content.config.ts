@@ -43,6 +43,8 @@ const projects = defineCollection({
       video: z.string().optional(),
       // 'contain' shows the whole frame on black (for clips whose edges matter, like manim renders)
       mediaFit: z.enum(['cover', 'contain']).optional(),
+      // true for a light cover (like the YearnOut icon on white): no dark scrim, the name sits in ink
+      lightCover: z.boolean().optional(),
       draft: z.boolean().default(false),
     }),
 });

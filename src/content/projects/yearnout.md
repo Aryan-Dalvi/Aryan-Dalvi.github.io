@@ -10,4 +10,5 @@ impact: "Grew from a trial of 5 users to over 181 users across 6 fire shifts."
 role: "Planned, pitched, built and deployed"
 stack: ["Full-stack", "Firebase"]
 cover: ../../assets/covers/yearnout.png
+lightCover: true
 ---

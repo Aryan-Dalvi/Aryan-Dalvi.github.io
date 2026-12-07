@@ -36,7 +36,7 @@ function brief(p: (typeof projects)[number]): string {
       const id = `work-${p.id}`;
       return (
         <li class="work" data-work>
-          <article class="work__row" aria-labelledby={id}>
+          <article class={`work__row${p.data.lightCover ? " work__row--light" : ""}`} aria-labelledby={id}>
             <div class="work__card">
               <div class="work__tilt" data-work-tilt>
                 <div class={`work__media${p.data.mediaFit === "contain" ? " work__media--contain" : ""}`}>
