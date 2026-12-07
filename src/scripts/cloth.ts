@@ -228,7 +228,7 @@ function makeCloth(row: HTMLElement, tilt: HTMLElement): Cloth | null {
     visible: false,
     poke(x, y, speed) {
       // a soft push into the sheet under the pointer, stronger the faster it moves
-      const amt = clamp(speed, 0, 3) * 7;
+      const amt = clamp(speed, 0, 3) * 3.5;
       if (amt < 0.05) return;
       const aspect = w / Math.max(1, hh);
       const sig = 0.075;
