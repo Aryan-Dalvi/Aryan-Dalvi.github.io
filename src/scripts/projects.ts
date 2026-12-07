@@ -4,6 +4,8 @@
  * the demo clip inside the card, tilts the card a little towards the pointer, plays the brief sheen
  * as the card lifts and settles (see .work__sheen) and moves the "view project" pill along. Clips load only when their row comes near the screen.
  */
+import { initCloth } from './cloth';
+
 const WIDE = window.matchMedia('(min-width: 1080px) and (hover: hover) and (pointer: fine)');
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -65,6 +67,9 @@ function makeLifter(tilt: HTMLElement) {
 export function initProjects(): void {
   const rows = [...document.querySelectorAll<HTMLElement>('.work__row')];
   if (!rows.length) return;
+
+  // The flowy sheet under each card's picture (scripts/cloth.ts), laptops only.
+  const poke = WIDE.matches && !REDUCED.matches ? initCloth(rows) : () => {};
 
   // Fetch each clip's first frames a screen or so before its row is reached, so hovering never waits.
   const near = new IntersectionObserver(
@@ -138,7 +143,10 @@ export function initProjects(): void {
       const dt = Math.max(8, e.timeStamp - last.t);
       const speed = Math.hypot(e.clientX - last.x, e.clientY - last.y) / dt; // px per ms
       last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
-      if (x >= 0 && x <= 1 && y >= 0 && y <= 1) lifter.nudge(Math.min(1, speed / 2));
+      if (x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+        lifter.nudge(Math.min(1, speed / 2));
+        poke(row, x, y, speed);
+      }
       if (REDUCED.matches) return;
       const cx = Math.max(-1, Math.min(1, x * 2 - 1));
       const cy = Math.max(-1, Math.min(1, y * 2 - 1));

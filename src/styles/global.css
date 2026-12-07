@@ -495,7 +495,8 @@ a:hover {
 .work__scrim,
 .work__sheen,
 .work__pill,
-.work__arrow {
+.work__arrow,
+.work__cloth {
   display: none;
 }
 
@@ -566,6 +567,7 @@ a:hover {
 
   .work__card {
     position: absolute;
+    z-index: 2; /* above the brief, so the pill can pass over it */
     top: var(--row-pad);
     left: calc(50% - var(--card-w) / 2);
     width: var(--card-w);
@@ -586,6 +588,38 @@ a:hover {
     transition:
       transform 0.5s var(--ease-out),
       box-shadow 0.6s var(--ease-out);
+    /* not clipped: the pill may run past the card's edge, and the cloth's edges ripple outwards */
+    overflow: visible;
+  }
+
+  .work__media {
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  /* The flowy sheet (scripts/cloth.ts) draws the picture and clip once it has them; the DOM picture
+     underneath steps aside, and the card's shadow follows the sheet's outline. */
+  .work__cloth {
+    display: block;
+    position: absolute;
+    left: -44px;
+    top: -44px;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px rgb(23 25 26 / 0.1));
+    transition: filter 0.6s var(--ease-out);
+  }
+
+  .work__tilt.has-cloth {
+    background: transparent;
+    box-shadow: none !important;
+  }
+
+  .work__tilt.has-cloth .work__media {
+    opacity: 0;
+  }
+
+  .work__row.is-open .work__cloth {
+    filter: drop-shadow(0 24px 24px rgb(23 25 26 / 0.26)) drop-shadow(0 8px 10px rgb(23 25 26 / 0.14));
   }
 
   .work__still {
@@ -602,6 +636,8 @@ a:hover {
     position: absolute;
     inset: 0;
     z-index: 1;
+    border-radius: inherit;
+    overflow: hidden;
     pointer-events: none;
     --bends:
       radial-gradient(38% 46% at var(--b1x, 12%) var(--b1y, 18%), #000, transparent 72%),
@@ -655,6 +691,7 @@ a:hover {
     display: block;
     position: absolute;
     inset: 45% 0 0;
+    border-radius: 0 0 12px 12px;
     background: linear-gradient(to top, rgb(10 14 20 / 0.5), rgb(10 14 20 / 0));
     pointer-events: none;
     transition: opacity 0.5s;
