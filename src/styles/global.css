@@ -272,6 +272,40 @@ a:hover {
   text-decoration-color: currentColor;
 }
 
+/* A loose pencil oval round the words that bounces now and then, so it reads as something to press. */
+.homerun-toggle__ring {
+  position: absolute;
+  top: -3px;
+  left: -22px;
+  width: calc(100% + 38px);
+  height: calc(100% + 6px);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  animation: ring-bounce 2.4s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+  transform-origin: 50% 60%;
+}
+.homerun-toggle__ring path {
+  vector-effect: non-scaling-stroke;
+}
+@keyframes ring-bounce {
+  0%, 55%, 100% { transform: translateY(0) scale(1); }
+  65% { transform: translateY(-4px) scale(1.06, 1.1); }
+  75% { transform: translateY(0) scale(1.04, 0.95); }
+  83% { transform: translateY(-2px) scale(1.02, 1.04); }
+  90% { transform: translateY(0) scale(1); }
+}
+.homerun-toggle:hover .homerun-toggle__ring,
+.homerun-toggle[aria-pressed='true'] .homerun-toggle__ring {
+  animation: none;
+  transform: scale(1.05);
+  transition: transform 0.2s;
+}
+
 /* Laptop first: the ballgame needs a wide screen, so on phones the toggle stays out of the way for now. */
 @media (max-width: 720px) {
   .homerun-toggle,
@@ -488,6 +522,7 @@ a:hover {
   }
   .intro__down,
   .boil,
+  .homerun-toggle__ring,
   .ransom__slot.is-flipping .ransom__img {
     animation: none;
   }

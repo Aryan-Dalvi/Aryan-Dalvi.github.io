@@ -16,6 +16,9 @@ const year = new Date().getFullYear();
       </div>
       <button class="homerun-toggle" type="button" aria-pressed="false" data-homerun-toggle>
         <span data-homerun-label>home run?</span>
+        <svg class="homerun-toggle__ring" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M16 32C4 20 32 5 64 5c30 0 52 9 50 22-2 13-32 18-60 16C26 42 3 36 5 24 7 15 30 8 56 7"></path>
+        </svg>
       </button>
       <h1 class="intro__name">{site.name}</h1>
       <div class="intro__lines boil">

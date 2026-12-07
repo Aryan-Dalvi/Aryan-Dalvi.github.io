@@ -1,7 +1,7 @@
 /**
  * "Let's chat" in the contact section: moving the pointer across the envelope or "chat" sends little paper envelopes flying
  * out of it. Each one leaves in the direction the pointer was moving, at a speed that follows the
- * pointer's, tumbles a little in 3D as it glides, slows down and fades away.
+ * pointer's, tilts gently as it glides, slows down and fades away.
  * Drawn on one canvas over the screen, only while envelopes are in the air.
  */
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -80,14 +80,13 @@ export function initEnvelopes(): () => void {
     const age = now - e.born;
     const alpha = age < LIFE - FADE ? 1 : Math.max(0, (LIFE - age) / FADE);
     const pop = easeOutBack(Math.min(1, age / 240));
-    // Fake 3D: foreshorten each axis by the cosine of its tilt, and shade by how much it faces us.
+    // A gentle tilt: each axis squashes a little and comes back, and the shading follows it. It never
+    // turns edge-on or shows its back, so the drawing always reads as the same envelope.
     const cx = Math.cos(e.tx);
     const cy = Math.cos(e.ty);
-    const sx = Math.max(0.55, Math.abs(cy));
-    const sy = Math.max(0.6, Math.abs(cx));
-    const light = 0.55 + 0.45 * Math.abs(cx * cy);
-    const back = cx * cy < 0; // seen from behind: no flap
-
+    const sx = 0.8 + 0.2 * cy;
+    const sy = 0.84 + 0.16 * cx;
+    const light = 0.55 + 0.45 * ((cx + cy + 2) / 4);
     ctx!.save();
     ctx!.globalAlpha = alpha;
     ctx!.translate(e.x, e.y);
@@ -113,29 +112,19 @@ export function initEnvelopes(): () => void {
     ctx!.stroke();
     ctx!.strokeStyle = 'rgba(23, 25, 26, 0.4)';
     ctx!.lineJoin = 'round';
+    // the flap, and the faint lower folds
     ctx!.beginPath();
-    if (back) {
-      // the back of an envelope: the side folds meeting in the middle
-      ctx!.moveTo(-W / 2 + 1, H / 2 - 1);
-      ctx!.lineTo(-2, 2);
-      ctx!.moveTo(W / 2 - 1, H / 2 - 1);
-      ctx!.lineTo(2, 2);
-    } else {
-      // the flap, and the faint lower folds
-      ctx!.moveTo(-W / 2 + 1, -H / 2 + 1);
-      ctx!.lineTo(0, H * 0.12);
-      ctx!.lineTo(W / 2 - 1, -H / 2 + 1);
-    }
+    ctx!.moveTo(-W / 2 + 1, -H / 2 + 1);
+    ctx!.lineTo(0, H * 0.12);
+    ctx!.lineTo(W / 2 - 1, -H / 2 + 1);
     ctx!.stroke();
-    if (!back) {
-      ctx!.strokeStyle = 'rgba(23, 25, 26, 0.16)';
-      ctx!.beginPath();
-      ctx!.moveTo(-W / 2 + 1, H / 2 - 1);
-      ctx!.lineTo(-W * 0.12, -H * 0.02);
-      ctx!.moveTo(W / 2 - 1, H / 2 - 1);
-      ctx!.lineTo(W * 0.12, -H * 0.02);
-      ctx!.stroke();
-    }
+    ctx!.strokeStyle = 'rgba(23, 25, 26, 0.16)';
+    ctx!.beginPath();
+    ctx!.moveTo(-W / 2 + 1, H / 2 - 1);
+    ctx!.lineTo(-W * 0.12, -H * 0.02);
+    ctx!.moveTo(W / 2 - 1, H / 2 - 1);
+    ctx!.lineTo(W * 0.12, -H * 0.02);
+    ctx!.stroke();
     ctx!.restore();
   }
 
