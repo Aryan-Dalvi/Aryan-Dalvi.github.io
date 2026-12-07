@@ -4,6 +4,15 @@ import { url } from '../lib/url';
 import { site } from '../data/site';
 
 const year = new Date().getFullYear();
+
+// Short lines all round "home run?", each pointing in at the words (no arrowheads).
+const rays = Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * Math.PI * 2;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  const f = (n: number) => Math.round(n * 10) / 10;
+  return [f(68 * c), f(27 * s), f(57 * c), f(18 * s)];
+});
 ---
 <Layout>
   <main>
@@ -16,8 +25,8 @@ const year = new Date().getFullYear();
       </div>
       <button class="homerun-toggle" type="button" aria-pressed="false" data-homerun-toggle>
         <span data-homerun-label>home run?</span>
-        <svg class="homerun-toggle__ring" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path d="M16 32C4 20 32 5 64 5c30 0 52 9 50 22-2 13-32 18-60 16C26 42 3 36 5 24 7 15 30 8 56 7"></path>
+        <svg class="homerun-toggle__rays" viewBox="-75 -32 150 64" aria-hidden="true" focusable="false">
+          {rays.map((r) => <line x1={r[0]} y1={r[1]} x2={r[2]} y2={r[3]}></line>)}
         </svg>
       </button>
       <h1 class="intro__name">{site.name}</h1>
