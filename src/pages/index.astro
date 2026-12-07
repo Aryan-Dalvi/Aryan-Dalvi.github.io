@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import RansomName from '../components/RansomName.astro';
 import { url } from '../lib/url';
 import { site } from '../data/site';
 
@@ -18,8 +17,8 @@ const year = new Date().getFullYear();
       <button class="homerun-toggle" type="button" aria-pressed="false" data-homerun-toggle>
         <span data-homerun-label>home run?</span>
       </button>
-      <RansomName name={site.name} />
       <div class="intro__lines boil">
+        <h1 class="intro__name">{site.name.toLowerCase()}</h1>
         <p><strong>Computer Science &amp; Maths</strong> at NUS.</p>
         <p>I build <em>AI tools</em> that take the manual work off people.</p>
         <p>Before this, a <em>Fire &amp; Rescue Officer</em> at SCDF.</p>
@@ -61,10 +60,8 @@ const year = new Date().getFullYear();
     </section>
   </main>
   <script>
-    import { initRansom } from '../scripts/ransom';
     import { initHomeRun } from '../scripts/homerun';
     import { initEnvelopes } from '../scripts/envelopes';
-    initRansom();
     initHomeRun();
     initEnvelopes();
   </script>

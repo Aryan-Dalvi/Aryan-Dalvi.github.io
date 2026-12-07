@@ -86,8 +86,16 @@ a:hover {
   line-height: 1.7;
 }
 
-.intro__lines p {
+.intro__lines p,
+.intro__name {
   margin: 0;
+}
+
+/* The name is just the first line, in the same plain type as the rest. */
+.intro__name {
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
 }
 
 .intro__lines strong {
