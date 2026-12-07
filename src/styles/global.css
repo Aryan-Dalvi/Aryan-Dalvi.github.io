@@ -90,6 +90,24 @@ a:hover {
   margin: 0;
 }
 
+/* A ragged, hand-set shape like jakekee.com's intro: centred lines, the second nudged left and the
+   third nudged right, so the block zigzags instead of sitting as a neat centred stack. */
+.intro__lines p:nth-child(2) {
+  position: relative;
+  left: -3.4em;
+}
+
+.intro__lines p:nth-child(3) {
+  position: relative;
+  left: 3.3em;
+}
+
+/* Phones: a smaller zigzag so the long last line stays on screen. */
+@media (max-width: 600px) {
+  .intro__lines p:nth-child(2) { left: -1em; }
+  .intro__lines p:nth-child(3) { left: 0.6em; }
+}
+
 /* The name: big, crisp capitals over the three lines (no boil, which tears thick strokes). */
 .intro__name {
   margin: 0 0 calc(-1 * clamp(4px, 1.5vh, 16px));
