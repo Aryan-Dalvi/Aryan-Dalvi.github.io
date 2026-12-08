@@ -25,6 +25,8 @@ interface Props {
 }
 const { project: p, next } = Astro.props;
 const d = p.data;
+// the details page can use a sharper 16:9 cut; otherwise the card clip
+const heroVideo = d.heroVideo ?? d.video;
 const year = d.date.getFullYear();
 // The write-up, minus the line about a private repository (the page already shows the links it has).
 const paragraphs = (p.body ?? '')
@@ -72,8 +74,8 @@ const paragraphs = (p.body ?? '')
     </section>
 
     <figure class="case__hero">
-      {(d.heroVideo ?? d.video) ? (
-        <video src={url(d.heroVideo ?? d.video)} autoplay muted loop playsinline preload="auto" poster={d.cover?.src} aria-label={`${d.title} demo`}></video>
+      {heroVideo ? (
+        <video src={url(heroVideo)} autoplay muted loop playsinline preload="auto" poster={d.cover?.src} aria-label={`${d.title} demo`}></video>
       ) : (
         d.cover && <Image src={d.cover} alt="" widths={[800, 1280, 1920]} sizes="(max-width: 1440px) 94vw, 1360px" loading="eager" />
       )}
