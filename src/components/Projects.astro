@@ -1,123 +1,18 @@
 ---
 /**
- * The projects, as full-screen chapters (after iverson.inc's work list, rebuilt in our own code).
- * Each project gets about two screens of scroll: its name alone first, then a frame the size of the
- * screen that starts shrunk and veiled and grows with the scroll, landing at full size just as its top
- * meets the top of the window. Then the details (index, skills, brief, "view project") rise in along
- * its bottom edge. Behaviour: scripts/chapters.ts. Narrow screens, touch and reduced motion get the
- * same content simply stacked.
+ * The projects, as full-screen chapters (components/Chapter.astro, scripts/chapters.ts).
  */
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
-import { url } from '../lib/url';
-import AppStoreBadge from './AppStoreBadge.astro';
+import Chapter from './Chapter.astro';
 
 // Newest first.
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
-const total = String(projects.length).padStart(2, '0');
-
-/** The brief: the tagline, then what it changed, or else the first paragraph of the write-up. */
-function brief(p: (typeof projects)[number]): string {
-  const extra =
-    p.data.impact ??
-    (p.body ?? '')
-      .split(/\n\s*\n/)[0]
-      .split(/(?<=\.)\s+/)
-      .filter((s) => s.trim() && !/repository/i.test(s))
-      .join(' ');
-  return [p.data.tagline, extra].filter(Boolean).join(' ');
-}
-
-/** The title's words, each with its letters and where its first letter falls in the whole title. */
-function words(title: string) {
-  let start = 0;
-  return title.split(' ').map((w) => {
-    const chars = [...w];
-    const word = { chars, start };
-    start += chars.length + 1;
-    return word;
-  });
-}
 ---
 <section class="works" id="projects" aria-labelledby="projects-title">
   <h2 id="projects-title" class="works__title">Projects</h2>
   <ol class="chapters">
-    {projects.map((p, i) => {
-      const page = url(`/projects/${p.id}/`);
-      const skills = p.data.stack.length ? p.data.stack.join(', ') : p.data.org;
-      const id = `chapter-${p.id}`;
-      const big = p.data.heroVideo ?? p.data.video;
-      const n = String(i + 1).padStart(2, '0');
-      return (
-        <li class:list={['chapter', { 'chapter--light': p.data.lightCover }]} data-chapter>
-          <article aria-labelledby={id}>
-            <div class="chapter__head">
-              <h3 class="chapter__name" id={id} aria-label={p.data.title}>
-                <span aria-hidden="true">
-                  {words(p.data.title).map((w) => (
-                    <>
-                      <span class="chapter__word">
-                        {w.chars.map((ch, k) => <span class="chapter__char" style={`--i:${w.start + k}`}>{ch}</span>)}
-                      </span>{' '}
-                    </>
-                  ))}
-                </span>
-              </h3>
-            </div>
-            <div class="chapter__frame" data-chapter-frame>
-              <a class="chapter__link" href={page} data-grid-link>
-                <span class="sr-only">View project: {p.data.title}</span>
-                <div class:list={['chapter__media', { 'chapter__media--contain': p.data.mediaFit === 'contain' }]}>
-                  {p.data.cover && (
-                    <Image
-                      class="chapter__still"
-                      src={p.data.cover}
-                      alt=""
-                      widths={[720, 1080, 1600]}
-                      sizes="100vw"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
-                  {big && (
-                    <video
-                      class="chapter__video"
-                      data-src={url(big)}
-                      data-src-small={url(p.data.video ?? big)}
-                      muted
-                      loop
-                      playsinline
-                      preload="none"
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-                <div class="chapter__veil" aria-hidden="true"></div>
-              </a>
-              <span class="chapter__pill" aria-hidden="true">view project</span>
-            </div>
-            <div class="chapter__fade" aria-hidden="true"></div>
-            <div class="chapter__details">
-              <span class="chapter__index">{n}/</span>
-              <span class="chapter__index chapter__index--end">/{total}</span>
-              <i class="chapter__rule" aria-hidden="true"></i>
-              <p class="chapter__brief">{brief(p)}</p>
-              <div class="chapter__side">
-                {skills && <p class="chapter__skills">{skills}</p>}
-                <div class="chapter__actions">
-                  {p.data.appStore && <AppStoreBadge class="chapter__appstore" href={p.data.appStore} title={p.data.title} />}
-                  <a class="chapter__cta" href={page} data-grid-link>
-                    view project
-                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"></path></svg>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </article>
-        </li>
-      );
-    })}
+    {projects.map((p, i) => <Chapter project={p} index={i + 1} total={projects.length} />)}
   </ol>
 </section>

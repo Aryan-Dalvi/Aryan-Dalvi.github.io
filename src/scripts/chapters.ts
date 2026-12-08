@@ -1,14 +1,15 @@
 /**
  * The projects as full-screen chapters (components/Projects.astro), after iverson.inc.
  *
- * Each chapter is 175vh tall. Its frame is exactly the size of the screen and sits at the chapter's
- * bottom, drawn shrunk (scale 0.55) under a veil of the page colour. As the chapter scrolls up, the
+ * Each chapter is the name alone in 75vh, then a frame exactly the size of the screen, drawn shrunk
+ * (scale 0.55) under a veil of the page colour, then the details. As the chapter scrolls up, the
  * frame grows and the veil lifts, 1:1 with the scroll (no easing, no timers), and it reaches full size
  * at the moment its top meets the top of the window. From there it simply scrolls on, so nothing is
  * ever pinned or held. Only transform and opacity change, so the page never re-lays out mid-scroll.
  *
  * Smaller moments are timed instead of scrubbed, quick to leave and slower to arrive: the name's
- * letters fade in one after another, and once the frame has docked the details rise along its bottom.
+ * letters fade in one after another, and the details (which sit below the frame, never over it) rise
+ * in and their hairline draws across as they come onto the screen.
  *
  * Narrow screens, touch and reduced motion: the CSS stacks everything and this only plays each clip
  * while it is on screen.
@@ -24,7 +25,9 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 interface Chapter {
   el: HTMLElement;
+  head: HTMLElement;
   frame: HTMLElement;
+  details: HTMLElement;
   video: HTMLVideoElement | null;
   scale: number;
 }
@@ -46,7 +49,9 @@ function play(video: HTMLVideoElement | null, on: boolean) {
 export function initChapters(): void {
   const chapters: Chapter[] = [...document.querySelectorAll<HTMLElement>('[data-chapter]')].map((el) => ({
     el,
+    head: el.querySelector<HTMLElement>('.chapter__head')!,
     frame: el.querySelector<HTMLElement>('[data-chapter-frame]')!,
+    details: el.querySelector<HTMLElement>('[data-chapter-details]')!,
     video: el.querySelector<HTMLVideoElement>('video[data-src]'),
     scale: 1,
   }));
@@ -68,14 +73,16 @@ export function initChapters(): void {
       const r = c.el.getBoundingClientRect();
       // Fetch the clip a couple of screens early so it is ready by the time the frame is big.
       if (c.video && r.top < vh * 2.5 && r.bottom > -vh) load(c.video, true);
-      if (r.top > vh * 1.2 || r.bottom < -vh * 0.2) {
+      if (r.top > vh * 1.2 || r.bottom < -vh * 0.6) {
         play(c.video, false);
         continue;
       }
-      // Grows from "chapter top at 25% down the screen" to "chapter bottom at screen bottom".
-      const grow = clamp01((vh * 0.25 - r.top) / vh);
-      // The veil lifts from "chapter top at screen top" to the same end.
-      const lift = clamp01(-r.top / (vh * 0.75));
+      // Where the frame's top would be unscaled (the head above it is never transformed).
+      const ft = c.head.getBoundingClientRect().bottom;
+      // Grows from "frame top at the screen's bottom" to "frame top at the screen's top".
+      const grow = clamp01((vh - ft) / vh);
+      // The veil lifts over the last three quarters of that.
+      const lift = clamp01((vh * 0.75 - ft) / (vh * 0.75));
       const scale = START_SCALE + (1 - START_SCALE) * grow;
       c.scale = scale;
       c.frame.style.transform = `scale(${scale.toFixed(4)})`;
@@ -85,13 +92,13 @@ export function initChapters(): void {
       if (r.top < vh * 0.8) c.el.classList.add('is-named');
       else if (r.top > vh * 0.9) c.el.classList.remove('is-named');
 
-      // The details, once the frame has (almost) docked.
-      if (grow > 0.9) c.el.classList.add('is-docked');
-      else if (grow < 0.8) c.el.classList.remove('is-docked');
+      // The details, as they come onto the screen below the frame.
+      const dt = c.details.getBoundingClientRect().top;
+      if (dt < vh - 24) c.el.classList.add('is-detailed');
+      else if (dt > vh) c.el.classList.remove('is-detailed');
 
       // Play while the frame is coming up or on screen.
-      const frameTop = r.bottom - vh; // the unscaled frame's top
-      play(c.video, grow > 0.12 && frameTop < vh && r.bottom > 0);
+      play(c.video, grow > 0.12 && ft < vh && ft + vh > 0);
     }
   };
   const queue = () => {
@@ -131,7 +138,7 @@ export function initChapters(): void {
     for (const c of chapters) {
       c.frame.style.removeProperty('transform');
       c.frame.style.removeProperty('--veil');
-      c.el.classList.remove('is-named', 'is-docked');
+      c.el.classList.remove('is-named', 'is-detailed');
       play(c.video, false);
     }
     queue();
