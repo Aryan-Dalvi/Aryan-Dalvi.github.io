@@ -41,6 +41,8 @@ const projects = defineCollection({
       cover: image().optional(),
       /** A demo or pitch clip that plays inside the card on hover: a path under public/, e.g. "/projects/gtfo.mp4". */
       video: z.string().optional(),
+      /** A sharper 16:9 cut of the clip for the details page hero (16:9, up to ~1360 px wide), e.g. "/projects/gtfo-hero.mp4". Falls back to `video`. */
+      heroVideo: z.string().optional(),
       // 'contain' shows the whole frame on black (for clips whose edges matter, like manim renders)
       mediaFit: z.enum(['cover', 'contain']).optional(),
       // true for a light cover (like the YearnOut icon on white): no dark scrim, the name sits in ink
