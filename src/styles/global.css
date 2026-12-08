@@ -288,391 +288,369 @@ a:hover {
   list-style: none;
 }
 
-/* Narrow screens and touch: each project simply stacked, everything shown. */
-.work__row {
-  display: grid;
-  gap: 14px;
-  max-width: 720px;
-  margin: 0 auto 64px;
+/* Projects as full-screen chapters (scripts/chapters.ts). Narrow screens, touch and reduced motion:
+   each project simply stacked: name, picture, details. */
+.chapters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter {
+  max-width: 760px;
+  margin: 0 auto 72px;
   padding: 0 20px;
 }
 
-.work__tilt {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: 10px;
-  background: #1d2a40;
+.chapter article {
+  display: grid;
+  gap: 16px;
 }
 
-.work__media,
-.work__still,
-.work__video {
+.chapter__name {
+  margin: 0;
+  font-size: clamp(32px, 7vw, 56px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.chapter__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.chapter__char {
+  display: inline-block;
+}
+
+.chapter__frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0d0f10;
+}
+
+.chapter--light .chapter__frame {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.chapter__link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+}
+
+.chapter__link:focus-visible {
+  outline-offset: -4px;
+}
+
+.chapter__media,
+.chapter__still,
+.chapter__video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.chapter__still,
+.chapter__video {
   object-fit: cover;
 }
 
-.work__media--contain {
-  background: #000;
-}
-
-.work__media--contain .work__still,
-.work__media--contain .work__video {
+.chapter__media--contain .chapter__still,
+.chapter__media--contain .chapter__video,
+.chapter--light .chapter__still {
   object-fit: contain;
 }
 
-/* The video's own letterbox must be opaque, or the still shows through above and below it. */
-.work__media--contain .work__video {
-  background: #000;
-}
-
-.work__video {
+.chapter__video {
   opacity: 0;
-  transition: opacity 0.35s;
+  transition: opacity 0.5s linear;
 }
 
-.work__scrim,
-.work__sheen,
-.work__pill,
-.work__arrow,
-.work__cloth {
+.chapter.is-playing .chapter__video {
+  opacity: 1;
+}
+
+/* Once the clip shows, the still underneath steps away (a different frame would ghost through). */
+.chapter__still {
+  transition: opacity 0s linear 0.5s;
+}
+
+.chapter.is-playing .chapter__still {
+  opacity: 0;
+}
+
+.chapter__veil,
+.chapter__pill,
+.chapter__fade {
   display: none;
 }
 
-.work__link {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
+.chapter__details {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  align-items: end;
 }
 
-.work__link:focus-visible {
-  outline-offset: -4px;
+.chapter__index {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.work__name {
+.chapter__index--end {
+  text-align: right;
+}
+
+.chapter__rule {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: var(--line);
+  transform-origin: 50% 50%;
+}
+
+.chapter__brief {
+  grid-column: 1 / -1;
   margin: 0;
-  font-size: 26px;
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
-.work__skills {
-  margin: 0 0 8px;
+.chapter__side {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.chapter__skills {
+  margin: 0;
   font-size: 14px;
   color: var(--muted);
 }
 
-.work__brief {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.55;
+.chapter__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  text-decoration: none;
+  transition: transform 0.4s var(--ease-out), background-color 0.2s;
 }
 
-/* Laptops: the slsh-style row. The card sits in the middle with its name on it; bringing the pointer
-   onto the row (or tabbing to it) slides the card left, walks the name out to the left edge, plays the
-   clip, and brings in the skills and brief on the right. The whole row is the hover area, so the card
-   answers as the pointer approaches it, not only once it is on it. */
-@media (min-width: 1080px) and (hover: hover) and (pointer: fine) {
-  .work {
-    container-type: inline-size;
+.chapter__cta:hover {
+  transform: translateY(-1px);
+  background: #000;
+}
+
+.chapter__cta svg {
+  transition: transform 0.4s var(--ease-out);
+}
+
+.chapter__cta:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* Laptops: the full-screen chapters. Each one is 175vh: the name alone in the first 75vh, then a frame
+   the size of the screen at the bottom, which the script scales from 0.55 to 1 with the scroll. */
+@media (min-width: 1080px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .works {
+    padding-bottom: 0;
   }
 
-  .work__row {
-    --card-w: min(44cqw, 680px);
-    /* slsh.studio's cards: about 44% of the page wide and 5:4 (634 x 507 at 1440px) */
-    --card-h: calc(var(--card-w) * 0.8);
-    --shift: min(8cqw, 124px);
-    --pad: clamp(28px, 4cqw, 64px);
-    --gap: clamp(28px, 2.6cqw, 44px);
-    --row-pad: clamp(28px, 4.2cqw, 64px);
+  .chapter {
     position: relative;
-    display: block;
     max-width: none;
-    height: calc(var(--card-h) + 2 * var(--row-pad));
-    margin: 0;
+    height: 175vh;
+    margin: 0 0 clamp(120px, 16vh, 200px);
     padding: 0;
   }
 
-  .work__row:focus-visible {
-    outline: none;
-  }
-
-  .work__row:focus-visible .work__tilt {
-    outline: 2px solid var(--ink);
-    outline-offset: 6px;
-  }
-
-  .work__card {
-    position: absolute;
-    z-index: 2; /* above the brief, so the pill can pass over it */
-    top: var(--row-pad);
-    left: calc(50% - var(--card-w) / 2);
-    width: var(--card-w);
-    height: var(--card-h);
-    perspective: 1400px;
-    transition: transform 0.75s var(--ease-out) 0.06s;
-  }
-
-  .work__tilt {
-    width: 100%;
+  .chapter article {
+    display: block;
     height: 100%;
-    aspect-ratio: auto;
-    border-radius: 12px;
-    box-shadow: 0 1px 2px rgb(23 25 26 / 0.08);
-    /* --lift (scripts/projects.ts) raises the card a touch as it opens, like a sheet picked up */
-    transform: rotateX(calc(var(--rx, 0deg) + var(--lift, 0) * 2.5deg))
-      rotateY(calc(var(--ry, 0deg) - var(--lift, 0) * 1.5deg)) scale(calc(1 + var(--lift, 0) * 0.015));
-    transition:
-      transform 0.5s var(--ease-out),
-      box-shadow 0.6s var(--ease-out);
-    /* not clipped: the pill may run past the card's edge, and the cloth's edges ripple outwards */
-    overflow: visible;
   }
 
-  .work__media {
-    border-radius: inherit;
-    overflow: hidden;
+  .chapter__head {
+    height: 75vh;
+    display: grid;
+    place-items: center;
+    padding: 0 6vw;
+    text-align: center;
   }
 
-  /* The flowy sheet (scripts/cloth.ts) draws the picture and clip once it has them; the DOM picture
-     underneath steps aside, and the card's shadow follows the sheet's outline. */
-  .work__cloth {
-    display: block;
-    position: absolute;
-    left: -44px;
-    top: -44px;
-    pointer-events: none;
-    filter: drop-shadow(0 1px 1px rgb(23 25 26 / 0.1));
-    transition: filter 0.6s var(--ease-out);
+  .chapter__name {
+    max-width: 16ch;
+    font-size: clamp(64px, 7.5vw, 120px);
+    line-height: 0.95;
   }
 
-  .work__tilt.has-cloth {
-    background: transparent;
-    box-shadow: none !important;
-  }
-
-  .work__tilt.has-cloth .work__media {
+  /* Letters fade and rise in one after another as the chapter comes up the screen; they leave together. */
+  .chapter__char {
     opacity: 0;
-  }
-
-  .work__row.is-open .work__cloth {
-    filter: drop-shadow(0 24px 24px rgb(23 25 26 / 0.26)) drop-shadow(0 8px 10px rgb(23 25 26 / 0.14));
-  }
-
-  .work__still {
-    transition: transform 0.9s var(--ease-out);
-  }
-
-  /* The sheen, after slsh.studio's cards: as a card opens it lifts and bends like a sheet of glossy
-     paper, and for about a second the bends catch a little light. A slate-to-white gloss, faint thin-film
-     tints (violet, magenta, blue, green) and the sheet's dot lattice show only in those bends, then fade
-     as the card settles flat. scripts/projects.ts drives --lift (0 flat, 1 most bent), --motion (pointer
-     speed) and where the bends are (--b1x ... --b3y). */
-  .work__sheen {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-    overflow: hidden;
-    pointer-events: none;
-    --bends:
-      radial-gradient(38% 46% at var(--b1x, 12%) var(--b1y, 18%), #000, transparent 72%),
-      radial-gradient(34% 40% at var(--b2x, 88%) var(--b2y, 30%), #000, transparent 72%),
-      radial-gradient(40% 44% at var(--b3x, 60%) var(--b3y, 92%), #000, transparent 72%);
-  }
-
-  .work__sheen i {
-    position: absolute;
-    inset: 0;
-  }
-
-  /* thin-film tints, kept faint */
-  .sheen__film {
-    background:
-      radial-gradient(38% 46% at var(--b1x, 12%) var(--b1y, 18%), #7b2fd0, transparent 72%),
-      radial-gradient(34% 40% at var(--b2x, 88%) var(--b2y, 30%), #2b45c8, transparent 72%),
-      radial-gradient(40% 44% at var(--b3x, 60%) var(--b3y, 92%), #1f9a5a, transparent 72%),
-      radial-gradient(30% 34% at var(--b4x, 92%) var(--b4y, 88%), #c8306e, transparent 72%);
-    mix-blend-mode: soft-light;
-    opacity: calc(var(--lift, 0) * 0.3);
-  }
-
-  /* gloss: the cool slate-to-white studio light, strongest towards the pointer */
-  .sheen__gloss {
-    background: radial-gradient(
-      60% 70% at calc(var(--sx, 0.7) * 100%) calc(var(--sy, 0.2) * 100%),
-      rgb(238 241 246 / 0.55),
-      rgb(106 113 128 / 0.18) 55%,
-      transparent 80%
-    );
-    mix-blend-mode: screen;
-    -webkit-mask-image: var(--bends);
-    mask-image: var(--bends);
-    opacity: calc(var(--lift, 0) * 0.5);
-  }
-
-  /* the sheet's dot lattice, light on dark and dark on light, only in the bends */
-  .sheen__dots {
-    background-image: radial-gradient(circle, #fff 1.1px, transparent 1.7px);
-    background-size: 16px 16px;
-    background-position: 8px 8px;
-    mix-blend-mode: difference;
-    -webkit-mask-image: var(--bends);
-    mask-image: var(--bends);
-    opacity: calc(min(1, var(--lift, 0) * 1.8 + var(--motion, 0) * 0.5) * 0.32);
-  }
-
-  /* A soft shade at the bottom so the name reads on any picture; it lifts when the card opens. */
-  .work__scrim {
-    display: block;
-    position: absolute;
-    inset: 45% 0 0;
-    border-radius: 0 0 12px 12px;
-    background: linear-gradient(to top, rgb(10 14 20 / 0.5), rgb(10 14 20 / 0));
-    pointer-events: none;
-    transition: opacity 0.5s;
-  }
-
-  .work__name {
-    position: absolute;
-    z-index: 3;
-    top: calc(var(--row-pad) + var(--card-h));
-    left: var(--pad);
-    max-width: calc(50cqw - var(--card-w) / 2 - var(--shift) - var(--pad) - var(--gap));
-    font-size: clamp(26px, 2.5cqw, 40px);
-    color: #fff;
-    text-shadow: 0 1px 14px rgb(0 0 0 / 0.25);
-    overflow-wrap: break-word;
-    pointer-events: none;
-    /* Resting: inside the card's bottom-left corner. */
-    transform: translate(calc(50cqw - var(--card-w) / 2 + 28px - var(--pad)), calc(-100% - 24px));
+    transform: translateY(0.12em);
     transition:
-      transform 0.8s var(--ease-out) 0.1s,
-      color 0.45s 0.1s,
-      text-shadow 0.45s 0.1s;
+      opacity 0.2s linear,
+      transform 0.2s linear;
   }
 
-  .work__details {
-    position: absolute;
-    top: var(--row-pad);
-    left: calc(50% + var(--card-w) / 2 - var(--shift) + var(--gap));
-    right: var(--pad);
-    height: var(--card-h);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    opacity: 0;
-    transform: translateX(28px);
-    pointer-events: none;
+  .chapter.is-named .chapter__char {
+    opacity: 1;
+    transform: none;
     transition:
-      opacity 0.3s,
-      transform 0.6s var(--ease-out);
+      opacity 0.5s linear calc(var(--i) * 0.035s),
+      transform 1.2s var(--ease-out) calc(var(--i) * 0.035s);
   }
 
-  .work__arrow {
-    display: block;
+  .chapter__frame {
     position: absolute;
-    top: 0;
     left: 0;
-    width: 22px;
-    height: 22px;
-    color: var(--ink);
-  }
-
-  .work__arrow svg {
-    display: block;
+    bottom: 0;
     width: 100%;
-    height: 100%;
+    height: 100vh;
+    aspect-ratio: auto;
+    border-radius: 10px;
+    transform: scale(0.55);
+    transform-origin: 50% 50%;
+    will-change: transform;
+    cursor: none;
   }
 
-  .work__brief {
-    max-width: 32em;
-    font-size: clamp(15px, 1.15cqw, 18px);
-  }
-
-  /* The "view code ↗" pill rides with the pointer over the card. */
-  .work__pill {
+  /* The veil: the page's own colour, so the frame comes up out of the page and brightens as it grows. */
+  .chapter__veil {
     display: block;
     position: absolute;
-    z-index: 3;
-    left: var(--px, 50%);
-    top: var(--py, 50%);
-    padding: 7px 14px 6px;
+    inset: 0;
+    background: var(--bg);
+    opacity: var(--veil, 0.5);
+    pointer-events: none;
+  }
+
+  /* "view project" follows the pointer over the frame. */
+  .chapter__pill {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    padding: 12px 20px;
     border-radius: 999px;
-    background: rgb(23 25 26 / 0.84);
-    color: #fff;
-    font-size: 13px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    transform: translate(18px, 20px) scale(0.6);
+    transform: translate(calc(var(--px, 50vw) - 50%), calc(var(--py, 50vh) - 50%)) scale(0.6);
     transition:
-      opacity 0.2s,
-      transform 0.35s var(--ease-out);
+      opacity 0.2s linear,
+      transform 0.5s var(--ease-out);
+    box-shadow: 0 6px 24px rgb(23 25 26 / 0.18);
   }
 
-  /* Open */
-  .work__row.is-open .work__card {
-    transform: translateX(calc(-1 * var(--shift)));
-  }
-
-  .work__row.is-open .work__tilt {
-    box-shadow:
-      0 32px 60px -24px rgb(23 25 26 / 0.38),
-      0 12px 24px -12px rgb(23 25 26 / 0.22);
-  }
-
-  .work__row.is-open .work__scrim {
-    opacity: 0;
-  }
-
-  /* With no clip yet, the still drifts slowly instead. */
-  .work__row.is-open .work__still {
-    transform: scale(1.07) translate(-1.2%, -1%);
-    transition: transform 7s cubic-bezier(0.25, 0.6, 0.35, 1);
-  }
-
-  .work__row.is-playing .work__video {
+  .chapter__frame:hover .chapter__pill {
     opacity: 1;
+    transform: translate(calc(var(--px, 50vw) - 50%), calc(var(--py, 50vh) - 50%)) scale(1);
   }
 
-  .work__row.is-open .work__name {
-    transform: translate(0, -100%);
-    color: var(--ink);
-    text-shadow: 0 0 0 transparent;
+  /* Once the frame has docked, its bottom fades into the page and the details rise in over it. */
+  .chapter__fade {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    z-index: 1;
+    height: 260px;
+    background: linear-gradient(to bottom, rgb(251 251 249 / 0), rgb(251 251 249 / 0.72) 45%, var(--bg) 92%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s linear;
   }
 
-  .work__row.is-open .work__details {
+  .chapter.is-docked .chapter__fade {
+    opacity: 1;
+    transition-duration: 0.8s;
+  }
+
+  .chapter__details {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px 6vw;
+    padding: 0 clamp(24px, 3vw, 48px) 28px;
+    pointer-events: none;
+  }
+
+  .chapter__details > * {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.2s linear,
+      transform 0.2s linear;
+  }
+
+  .chapter__rule {
+    transform: scaleX(0);
+  }
+
+  .chapter.is-docked .chapter__details {
+    pointer-events: auto;
+  }
+
+  .chapter.is-docked .chapter__details > * {
     opacity: 1;
     transform: none;
-    pointer-events: auto;
     transition:
-      opacity 0.5s 0.2s,
-      transform 0.7s var(--ease-out) 0.15s;
+      opacity 0.4s linear 0.2s,
+      transform 1.6s var(--ease-out) 0.2s;
   }
 
-  .work__card:hover .work__pill {
-    opacity: 1;
-    transform: translate(18px, 20px) scale(1);
+  .chapter.is-docked .chapter__rule {
+    transform: none;
+    transition: transform 1.6s var(--ease-out);
+  }
+
+  .chapter__brief {
+    grid-column: 1;
+    max-width: 46ch;
+  }
+
+  .chapter__side {
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+
+  /* Light frames (YearnOut's white icon) get a hairline so their edge shows against the page. */
+  .chapter--light .chapter__frame {
+    box-shadow: 0 0 0 1px var(--line);
   }
 }
 
-@media (min-width: 1080px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  .work__card,
-  .work__name,
-  .work__details,
-  .work__tilt {
-    transition-duration: 0.01s !important;
-    transition-delay: 0s !important;
-  }
-  .work__row.is-open .work__still {
-    transform: none;
+@media (prefers-reduced-motion: reduce) {
+  .chapter__video,
+  .chapter__cta,
+  .chapter__cta svg {
+    transition: none;
   }
 }
 
@@ -1006,15 +984,6 @@ html.grid-arriving::before {
   }
 }
 
-/* Light covers (YearnOut's white app icon): keep the white clean and set the name in ink. */
-.work__row--light .work__scrim {
-  display: none;
-}
-
-.work__row--light:not(.is-open) .work__name {
-  color: var(--ink);
-}
-
 /* ---------- App Store badge (components/AppStoreBadge.astro) ---------- */
 /* Apple's artwork as supplied: 40 px tall in the brief (Apple's onscreen minimum), clear space of at least
    a quarter of its height round it. Hover adds only a soft shadow behind it; the badge itself never moves. */
@@ -1042,8 +1011,11 @@ html.grid-arriving::before {
   outline-offset: 4px;
 }
 
-.work__appstore {
-  margin-top: 18px;
+/* In a chapter's details, beside "view project" (clear space: the 12px+ gap is over a quarter of 40px). */
+.chapter__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .case__titleblock {

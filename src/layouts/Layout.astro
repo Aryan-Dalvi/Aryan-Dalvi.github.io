@@ -40,5 +40,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <slot />
+    <script>
+      import { initSmoothScroll } from '../scripts/smooth-scroll';
+      initSmoothScroll();
+    </script>
   </body>
 </html>
