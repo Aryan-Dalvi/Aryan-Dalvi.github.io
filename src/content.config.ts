@@ -37,6 +37,8 @@ const projects = defineCollection({
       team: z.array(z.string()).default([]),
       stack: z.array(z.string()).default([]),
       links: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
+      /** The app's App Store page. Shows a "Download on the App Store" badge in the hover brief and under the title on its page. */
+      appStore: z.url().optional(),
       /** 16:10 image. Generated covers live in src/assets/covers/ (see scripts/covers.mjs). */
       cover: image().optional(),
       /** A demo or pitch clip that plays inside the card on hover: a path under public/, e.g. "/projects/gtfo.mp4". */

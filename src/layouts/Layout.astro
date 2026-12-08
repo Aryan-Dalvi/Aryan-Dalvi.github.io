@@ -12,7 +12,7 @@ const fullTitle = title ? `${title} · ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tx-name={site.name}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,16 +29,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <!-- Arriving through the grid transition: keep the screen covered until the tiles open
-         (scripts/grid-transition.ts). The CSS lets go on its own after 1.5 s if the script never runs. -->
+    <!-- Arriving through the page transition: keep the screen covered until the panel lifts
+         (scripts/page-transition.ts). The CSS lets go on its own after 2 s if the script never runs. -->
     <script is:inline>
       try {
-        if (sessionStorage.getItem('grid-transition') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-          document.documentElement.classList.add('grid-arriving');
+        if (sessionStorage.getItem('page-tx') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+          document.documentElement.classList.add('tx-arriving');
       } catch (e) {}
     </script>
   </head>
   <body>
     <slot />
+    <script>
+      import { initSmoothScroll } from '../scripts/smooth-scroll';
+      import { initPageTransition } from '../scripts/page-transition';
+      initSmoothScroll();
+      initPageTransition();
+    </script>
   </body>
 </html>

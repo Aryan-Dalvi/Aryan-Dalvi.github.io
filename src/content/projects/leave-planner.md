@@ -12,4 +12,5 @@ role: "Designed and built"
 stack: ["RAG", "AI agents", "Microsoft Graph API"]
 cover: ../../assets/covers/leave-planner.jpg
 video: /projects/leave-planner.mp4
+heroVideo: /projects/leave-planner-hero.mp4
 ---
