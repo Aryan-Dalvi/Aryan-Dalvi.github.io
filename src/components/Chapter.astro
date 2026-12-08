@@ -1,0 +1,116 @@
+---
+/**
+ * One project as a full-screen chapter (after iverson.inc's work list, rebuilt in our own code): its
+ * name alone, then a frame the size of the screen that grows with the scroll until it fills the
+ * window, then, below the frame and never on top of it, the index, a hairline, the brief, the skills
+ * and "view project". Used for the list on the home page and for "Next project" at the foot of each
+ * project page. Behaviour: scripts/chapters.ts.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { url } from '../lib/url';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  /** 1-based place in the list; with `total` gives "01/ … /05". */
+  index?: number;
+  total?: number;
+  /** Shown instead of the index, e.g. "Next project". */
+  label?: string;
+}
+const { project: p, index = 1, total = 1, label } = Astro.props;
+const d = p.data;
+const page = url(`/projects/${p.id}/`);
+const id = `chapter-${p.id}${label ? '-next' : ''}`;
+const big = d.heroVideo ?? d.video;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** The brief: the tagline, then what it changed, or else the first paragraph of the write-up. */
+const extra =
+  d.impact ??
+  (p.body ?? '')
+    .split(/\n\s*\n/)[0]
+    .split(/(?<=\.)\s+/)
+    .filter((s) => s.trim() && !/repository/i.test(s))
+    .join(' ');
+const brief = [d.tagline, extra].filter(Boolean).join(' ');
+
+/** The title's words, each with its letters and where its first letter falls in the whole title. */
+let start = 0;
+const words = d.title.split(' ').map((w) => {
+  const chars = [...w];
+  const word = { chars, start };
+  start += chars.length + 1;
+  return word;
+});
+---
+<li class:list={['chapter', { 'chapter--light': d.lightCover }]} data-chapter>
+  <article aria-labelledby={id}>
+    <div class="chapter__head">
+      <h3 class="chapter__name" id={id} aria-label={d.title}>
+        <span aria-hidden="true">
+          {words.map((w) => (
+            <>
+              <span class="chapter__word">
+                {w.chars.map((ch, k) => <span class="chapter__char" style={`--i:${w.start + k}`}>{ch}</span>)}
+              </span>{' '}
+            </>
+          ))}
+        </span>
+      </h3>
+    </div>
+    <div class="chapter__frame" data-chapter-frame>
+      <a class="chapter__link" href={page} data-tx-link>
+        <span class="sr-only">View project: {d.title}</span>
+        <div class:list={['chapter__media', { 'chapter__media--contain': d.mediaFit === 'contain' }]}>
+          {d.cover && (
+            <Image
+              class="chapter__still"
+              src={d.cover}
+              alt=""
+              widths={[720, 1080, 1600, 2560]}
+              sizes="100vw"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          {big && (
+            <video
+              class="chapter__video"
+              data-src={url(big)}
+              data-src-small={url(d.video ?? big)}
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-hidden="true"
+            />
+          )}
+        </div>
+        <div class="chapter__veil" aria-hidden="true"></div>
+      </a>
+      <span class="chapter__pill" aria-hidden="true">view project</span>
+    </div>
+    <div class="chapter__details" data-chapter-details>
+      {label ? (
+        <span class="chapter__index">{label}</span>
+      ) : (
+        <span class="chapter__index">{pad(index)}/</span>
+      )}
+      <span class="chapter__index chapter__index--end">{label ? '' : `/${pad(total)}`}</span>
+      <i class="chapter__rule" aria-hidden="true"></i>
+      <p class="chapter__brief">{brief}</p>
+      <div class="chapter__side">
+        {d.stack.length > 0 && (
+          <ul class="chapter__tags" aria-label="Skills">
+            {d.stack.map((s) => <li class="tag">{s}</li>)}
+          </ul>
+        )}
+        <a class="chapter__cta" href={page} data-tx-link>
+          view project
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"></path></svg>
+        </a>
+      </div>
+    </div>
+  </article>
+</li>
