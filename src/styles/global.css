@@ -983,3 +983,50 @@ html.grid-arriving::before {
     transition: none;
   }
 }
+
+/* ---------- App Store badge (components/AppStoreBadge.astro) ---------- */
+/* Apple's artwork as supplied: 40 px tall in the brief (Apple's onscreen minimum), clear space of at least
+   a quarter of its height round it. Hover adds only a soft shadow behind it; the badge itself never moves. */
+
+.appstore {
+  --badge-h: 40px;
+  display: block;
+  width: fit-content;
+  border-radius: calc(var(--badge-h) * 0.15);
+  transition: box-shadow 0.25s;
+}
+
+.appstore img {
+  display: block;
+  width: auto;
+  height: var(--badge-h);
+}
+
+.appstore:hover {
+  box-shadow: 0 6px 18px -6px rgb(23 25 26 / 0.35);
+}
+
+.appstore:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* In a chapter's details, beside "view project" (clear space: the 12px+ gap is over a quarter of 40px). */
+.chapter__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.case__titleblock {
+  display: grid;
+  justify-items: start;
+  gap: clamp(16px, 1.6vw, 24px);
+}
+
+/* The big Y leans in from its top-left corner, so its weight sits well right of the text edge. Lining the
+   badge up with that edge made it look too far left; this nudges it in under the Y's stem. */
+.case__appstore {
+  --badge-h: clamp(40px, 3.4vw, 50px);
+  margin-left: calc(clamp(44px, 7vw, 112px) * 0.1);
+}

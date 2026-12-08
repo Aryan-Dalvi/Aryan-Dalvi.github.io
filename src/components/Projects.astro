@@ -10,6 +10,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import { url } from '../lib/url';
+import AppStoreBadge from './AppStoreBadge.astro';
 
 // Newest first.
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
@@ -105,10 +106,13 @@ function words(title: string) {
               <p class="chapter__brief">{brief(p)}</p>
               <div class="chapter__side">
                 {skills && <p class="chapter__skills">{skills}</p>}
-                <a class="chapter__cta" href={page} data-grid-link>
-                  view project
-                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"></path></svg>
-                </a>
+                <div class="chapter__actions">
+                  {p.data.appStore && <AppStoreBadge class="chapter__appstore" href={p.data.appStore} title={p.data.title} />}
+                  <a class="chapter__cta" href={page} data-grid-link>
+                    view project
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"></path></svg>
+                  </a>
+                </div>
               </div>
             </div>
           </article>
