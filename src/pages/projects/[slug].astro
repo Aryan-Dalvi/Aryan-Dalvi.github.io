@@ -72,8 +72,8 @@ const paragraphs = (p.body ?? '')
     </section>
 
     <figure class="case__hero">
-      {d.video ? (
-        <video src={url(d.video)} autoplay muted loop playsinline preload="auto" poster={d.cover?.src} aria-label={`${d.title} demo`}></video>
+      {(d.heroVideo ?? d.video) ? (
+        <video src={url(d.heroVideo ?? d.video)} autoplay muted loop playsinline preload="auto" poster={d.cover?.src} aria-label={`${d.title} demo`}></video>
       ) : (
         d.cover && <Image src={d.cover} alt="" widths={[800, 1280, 1920]} sizes="(max-width: 1440px) 94vw, 1360px" loading="eager" />
       )}
