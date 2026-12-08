@@ -10,5 +10,6 @@ spark: "Tracking leave for 210 personnel took about 4 hours every week, and ever
 impact: "Weekly tracking went from 4 hours to 10 minutes, and 400+ leaves were cleared with 0 scheduling conflicts."
 role: "Designed and built"
 stack: ["RAG", "AI agents", "Microsoft Graph API"]
-cover: ../../assets/covers/leave-planner.png
+cover: ../../assets/covers/leave-planner.jpg
+video: /projects/leave-planner.mp4
 ---
