@@ -6,30 +6,10 @@ import Projects from '../components/Projects.astro';
 
 const year = new Date().getFullYear();
 
-// Short lines all round "home run?", each pointing in at the words (no arrowheads).
-const rays = Array.from({ length: 12 }, (_, i) => {
-  const a = (i / 12) * Math.PI * 2;
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  const f = (n: number) => Math.round(n * 10) / 10;
-  return [f(68 * c), f(27 * s), f(57 * c), f(18 * s)];
-});
 ---
 <Layout>
   <main>
     <section class="intro" aria-label="Introduction">
-      <!-- "home run?": an ASCII ballgame drawn behind the words (scripts/homerun.ts). -->
-      <div class="homerun" aria-hidden="true">
-        <div class="homerun__stage" data-homerun-stage hidden>
-          {['ink', 'wood', 'red', 'blue', 'orange', 'green', 'muted'].map((l) => <pre class={`homerun__layer homerun__layer--${l}`} data-layer={l}></pre>)}
-        </div>
-      </div>
-      <button class="homerun-toggle" type="button" aria-pressed="false" data-homerun-toggle>
-        <span data-homerun-label>home run?</span>
-        <svg class="homerun-toggle__rays" viewBox="-75 -32 150 64" aria-hidden="true" focusable="false">
-          {rays.map((r) => <line x1={r[0]} y1={r[1]} x2={r[2]} y2={r[3]}></line>)}
-        </svg>
-      </button>
       <h1 class="intro__name">{site.name}</h1>
       <div class="intro__lines boil">
         <p><strong>software developer</strong>, athlete, explorer</p>
@@ -75,12 +55,10 @@ const rays = Array.from({ length: 12 }, (_, i) => {
     </section>
   </main>
   <script>
-    import { initHomeRun } from '../scripts/homerun';
     import { initEnvelopes } from '../scripts/envelopes';
     import { initProjects } from '../scripts/projects';
     import { initGridTransition } from '../scripts/grid-transition';
     initGridTransition();
-    initHomeRun();
     initProjects();
     initEnvelopes();
   </script>
