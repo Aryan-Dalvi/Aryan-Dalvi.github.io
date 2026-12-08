@@ -1,10 +1,11 @@
 ---
 /**
- * The projects list. Each project starts as a card with its name on it. When the pointer comes onto
- * its row, the card slides aside, the name steps out to the left, a demo clip plays inside the card
- * (or the still drifts, when there is no clip yet) under a brief glossy sheen, and the brief and
- * skills appear on the right. Clicking opens the project's own page through the grid transition.
- * Behaviour: scripts/projects.ts. On narrow screens everything is simply shown, stacked.
+ * The projects, as full-screen chapters (after iverson.inc's work list, rebuilt in our own code).
+ * Each project gets about two screens of scroll: its name alone first, then a frame the size of the
+ * screen that starts shrunk and veiled and grows with the scroll, landing at full size just as its top
+ * meets the top of the window. Then the details (index, skills, brief, "view project") rise in along
+ * its bottom edge. Behaviour: scripts/chapters.ts. Narrow screens, touch and reduced motion get the
+ * same content simply stacked.
  */
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -14,6 +15,7 @@ import { url } from '../lib/url';
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
+const total = String(projects.length).padStart(2, '0');
 
 /** The brief: the tagline, then what it changed, or else the first paragraph of the write-up. */
 function brief(p: (typeof projects)[number]): string {
@@ -26,51 +28,87 @@ function brief(p: (typeof projects)[number]): string {
       .join(' ');
   return [p.data.tagline, extra].filter(Boolean).join(' ');
 }
+
+/** The title's words, each with its letters and where its first letter falls in the whole title. */
+function words(title: string) {
+  let start = 0;
+  return title.split(' ').map((w) => {
+    const chars = [...w];
+    const word = { chars, start };
+    start += chars.length + 1;
+    return word;
+  });
+}
 ---
 <section class="works" id="projects" aria-labelledby="projects-title">
   <h2 id="projects-title" class="works__title">Projects</h2>
-  <ol class="works__list">
-    {projects.map((p) => {
+  <ol class="chapters">
+    {projects.map((p, i) => {
       const page = url(`/projects/${p.id}/`);
       const skills = p.data.stack.length ? p.data.stack.join(', ') : p.data.org;
-      const id = `work-${p.id}`;
+      const id = `chapter-${p.id}`;
+      const big = p.data.heroVideo ?? p.data.video;
+      const n = String(i + 1).padStart(2, '0');
       return (
-        <li class="work" data-work>
-          <article class={`work__row${p.data.lightCover ? " work__row--light" : ""}`} aria-labelledby={id}>
-            <div class="work__card">
-              <div class="work__tilt" data-work-tilt>
-                <div class={`work__media${p.data.mediaFit === "contain" ? " work__media--contain" : ""}`}>
+        <li class:list={['chapter', { 'chapter--light': p.data.lightCover }]} data-chapter>
+          <article aria-labelledby={id}>
+            <div class="chapter__head">
+              <h3 class="chapter__name" id={id} aria-label={p.data.title}>
+                <span aria-hidden="true">
+                  {words(p.data.title).map((w) => (
+                    <>
+                      <span class="chapter__word">
+                        {w.chars.map((ch, k) => <span class="chapter__char" style={`--i:${w.start + k}`}>{ch}</span>)}
+                      </span>{' '}
+                    </>
+                  ))}
+                </span>
+              </h3>
+            </div>
+            <div class="chapter__frame" data-chapter-frame>
+              <a class="chapter__link" href={page} data-grid-link>
+                <span class="sr-only">View project: {p.data.title}</span>
+                <div class:list={['chapter__media', { 'chapter__media--contain': p.data.mediaFit === 'contain' }]}>
                   {p.data.cover && (
                     <Image
-                      class="work__still"
+                      class="chapter__still"
                       src={p.data.cover}
                       alt=""
-                      widths={[560, 840, 1280]}
-                      sizes="(max-width: 1079px) 92vw, 44vw"
+                      widths={[720, 1080, 1600]}
+                      sizes="100vw"
                       loading="lazy"
                       decoding="async"
                     />
                   )}
-                  {p.data.video && (
-                    <video class="work__video" data-src={url(p.data.video)} muted loop playsinline preload="none" aria-hidden="true" />
+                  {big && (
+                    <video
+                      class="chapter__video"
+                      data-src={url(big)}
+                      data-src-small={url(p.data.video ?? big)}
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      aria-hidden="true"
+                    />
                   )}
                 </div>
-                <div class="work__sheen" aria-hidden="true"><i class="sheen__film"></i><i class="sheen__gloss"></i><i class="sheen__dots"></i></div>
-                <div class="work__scrim" aria-hidden="true"></div>
-                <a class="work__link" href={page} data-grid-link>
-                  <span class="sr-only">View project: {p.data.title}</span>
-                </a>
-                <span class="work__pill" aria-hidden="true">view project</span>
-              </div>
-            </div>
-            <h3 class="work__name" id={id}>{p.data.title}</h3>
-            <div class="work__details">
-              <a class="work__arrow" href={page} data-grid-link tabindex="-1" aria-hidden="true">
-                <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M7 6h7v7"></path></svg>
+                <div class="chapter__veil" aria-hidden="true"></div>
               </a>
-              <div class="work__text">
-                {skills && <p class="work__skills">{skills}</p>}
-                <p class="work__brief">{brief(p)}</p>
+              <span class="chapter__pill" aria-hidden="true">view project</span>
+            </div>
+            <div class="chapter__fade" aria-hidden="true"></div>
+            <div class="chapter__details">
+              <span class="chapter__index">{n}/</span>
+              <span class="chapter__index chapter__index--end">/{total}</span>
+              <i class="chapter__rule" aria-hidden="true"></i>
+              <p class="chapter__brief">{brief(p)}</p>
+              <div class="chapter__side">
+                {skills && <p class="chapter__skills">{skills}</p>}
+                <a class="chapter__cta" href={page} data-grid-link>
+                  view project
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"></path></svg>
+                </a>
               </div>
             </div>
           </article>
