@@ -10,6 +10,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Chapter from '../../components/Chapter.astro';
+import AppStoreBadge from '../../components/AppStoreBadge.astro';
 import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -68,6 +69,7 @@ const words = d.title.split(' ');
             ))}
           </span>
         </h1>
+        {d.appStore && <AppStoreBadge class="case-hero__appstore" href={d.appStore} title={d.title} />}
       </div>
       <div class="case-hero__foot">
         <p class="case-hero__lede">{d.tagline}</p>

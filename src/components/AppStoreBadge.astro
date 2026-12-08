@@ -1,0 +1,20 @@
+---
+/**
+ * Apple's own "Download on the App Store" badge, the alternative WHITE artwork, used exactly as Apple
+ * supplies it (public/badges/app-store-download-white.svg, from Apple's badge tool). Apple's rules
+ * (developer.apple.com/app-store/marketing/guidelines): use only their artwork, never modify, angle or
+ * animate it, at least 40 px tall on screen, clear space of a quarter of its height all round. So the
+ * hover cue is a soft shadow behind it, not a change to the badge.
+ */
+import { url } from '../lib/url';
+
+interface Props {
+  href: string;
+  title: string;
+  class?: string;
+}
+const { href, title, class: cls } = Astro.props;
+---
+<a class:list={['appstore', cls]} href={href} target="_blank" rel="noopener">
+  <img src={url('/badges/app-store-download-white.svg')} width="120" height="40" alt={`Download ${title} on the App Store`} decoding="async" />
+</a>

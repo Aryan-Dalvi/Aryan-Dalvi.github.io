@@ -9,6 +9,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { url } from '../lib/url';
+import AppStoreBadge from './AppStoreBadge.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -106,10 +107,13 @@ const words = d.title.split(' ').map((w) => {
             {d.stack.map((s) => <li class="tag">{s}</li>)}
           </ul>
         )}
-        <a class="chapter__cta" href={page} data-tx-link>
-          view project
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"></path></svg>
-        </a>
+        <div class="chapter__actions">
+          {d.appStore && <AppStoreBadge class="chapter__appstore" href={d.appStore} title={d.title} />}
+          <a class="chapter__cta" href={page} data-tx-link>
+            view project
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"></path></svg>
+          </a>
+        </div>
       </div>
     </div>
   </article>
