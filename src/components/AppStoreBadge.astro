@@ -1,8 +1,13 @@
 ---
 /**
- * A "Download on the App Store" badge in Apple's usual shape: black, rounded, the Apple mark on the
- * left, two lines of white text. Opens the app's App Store page in a new tab.
+ * Apple's own "Download on the App Store" badge, the alternative WHITE artwork, used exactly as Apple
+ * supplies it (public/badges/app-store-download-white.svg, from Apple's badge tool). Apple's rules
+ * (developer.apple.com/app-store/marketing/guidelines): use only their artwork, never modify, angle or
+ * animate it, at least 40 px tall on screen, clear space of a quarter of its height all round. So the
+ * hover cue is a soft shadow behind it, not a change to the badge.
  */
+import { url } from '../lib/url';
+
 interface Props {
   href: string;
   title: string;
@@ -10,10 +15,6 @@ interface Props {
 }
 const { href, title, class: cls } = Astro.props;
 ---
-<a class:list={['appstore', cls]} href={href} target="_blank" rel="noopener" aria-label={`Download ${title} on the App Store`}>
-  <svg class="appstore__logo" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-  <span class="appstore__text" aria-hidden="true">
-    <span class="appstore__small">Download on the</span>
-    <span class="appstore__big">App Store</span>
-  </span>
+<a class:list={['appstore', cls]} href={href} target="_blank" rel="noopener">
+  <img src={url('/badges/app-store-download-white.svg')} width="120" height="40" alt={`Download ${title} on the App Store`} decoding="async" />
 </a>

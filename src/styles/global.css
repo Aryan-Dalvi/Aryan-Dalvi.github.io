@@ -1016,63 +1016,34 @@ html.grid-arriving::before {
 }
 
 /* ---------- App Store badge (components/AppStoreBadge.astro) ---------- */
+/* Apple's artwork as supplied: 40 px tall in the brief (Apple's onscreen minimum), clear space of at least
+   a quarter of its height round it. Hover adds only a soft shadow behind it; the badge itself never moves. */
 
 .appstore {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 16px 0 12px;
-  border: 1px solid #a6a6a6;
-  border-radius: 9px;
-  background: #000;
-  color: #fff;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    transform 0.25s var(--ease-out),
-    background 0.2s;
+  --badge-h: 40px;
+  display: block;
+  width: fit-content;
+  border-radius: calc(var(--badge-h) * 0.15);
+  transition: box-shadow 0.25s;
+}
+
+.appstore img {
+  display: block;
+  width: auto;
+  height: var(--badge-h);
 }
 
 .appstore:hover {
-  background: #1f1f1f;
-  transform: translateY(-1px);
+  box-shadow: 0 6px 18px -6px rgb(23 25 26 / 0.35);
 }
 
 .appstore:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-.appstore__logo {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  margin-top: -2px;
-}
-
-.appstore__text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
-.appstore__small {
-  font-size: 10px;
-  letter-spacing: 0.01em;
-}
-
-.appstore__big {
-  margin-top: 2px;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  outline-offset: 4px;
 }
 
 .work__appstore {
-  display: flex;
-  width: fit-content;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .case__titleblock {
@@ -1081,15 +1052,9 @@ html.grid-arriving::before {
   gap: clamp(16px, 1.6vw, 24px);
 }
 
+/* The big Y leans in from its top-left corner, so its weight sits well right of the text edge. Lining the
+   badge up with that edge made it look too far left; this nudges it in under the Y's stem. */
 .case__appstore {
-  height: 50px;
-}
-
-.case__appstore .appstore__logo {
-  width: 27px;
-  height: 27px;
-}
-
-.case__appstore .appstore__big {
-  font-size: 21px;
+  --badge-h: clamp(40px, 3.4vw, 50px);
+  margin-left: calc(clamp(44px, 7vw, 112px) * 0.1);
 }
