@@ -11,4 +11,5 @@ role: "Planned, pitched, built and deployed"
 stack: ["Full-stack", "Firebase"]
 cover: ../../assets/covers/yearnout.png
 lightCover: true
+appStore: "https://apps.apple.com/sg/app/yearnout/id6762115700"
 ---

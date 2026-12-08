@@ -9,6 +9,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import { url } from '../lib/url';
+import AppStoreBadge from './AppStoreBadge.astro';
 
 // Newest first.
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
@@ -71,6 +72,7 @@ function brief(p: (typeof projects)[number]): string {
               <div class="work__text">
                 {skills && <p class="work__skills">{skills}</p>}
                 <p class="work__brief">{brief(p)}</p>
+                {p.data.appStore && <AppStoreBadge class="work__appstore" href={p.data.appStore} title={p.data.title} />}
               </div>
             </div>
           </article>

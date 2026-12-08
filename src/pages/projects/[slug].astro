@@ -8,6 +8,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import { url } from '../../lib/url';
+import AppStoreBadge from '../../components/AppStoreBadge.astro';
 
 export async function getStaticPaths() {
   const all = (await getCollection('projects', ({ data }) => !data.draft)).sort(
@@ -49,7 +50,10 @@ const paragraphs = (p.body ?? '')
 
   <main class="case">
     <section class="case__head">
-      <h1 class="case__title">{d.title}</h1>
+      <div class="case__titleblock">
+        <h1 class="case__title">{d.title}</h1>
+        {d.appStore && <AppStoreBadge class="case__appstore" href={d.appStore} title={d.title} />}
+      </div>
       <div class="case__side">
         <dl class="case__facts">
           <div><dt>Year</dt><dd>{year}</dd></div>

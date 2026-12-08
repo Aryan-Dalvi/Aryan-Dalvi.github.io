@@ -1014,3 +1014,82 @@ html.grid-arriving::before {
 .work__row--light:not(.is-open) .work__name {
   color: var(--ink);
 }
+
+/* ---------- App Store badge (components/AppStoreBadge.astro) ---------- */
+
+.appstore {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 12px;
+  border: 1px solid #a6a6a6;
+  border-radius: 9px;
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.25s var(--ease-out),
+    background 0.2s;
+}
+
+.appstore:hover {
+  background: #1f1f1f;
+  transform: translateY(-1px);
+}
+
+.appstore:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.appstore__logo {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-top: -2px;
+}
+
+.appstore__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.appstore__small {
+  font-size: 10px;
+  letter-spacing: 0.01em;
+}
+
+.appstore__big {
+  margin-top: 2px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.work__appstore {
+  display: flex;
+  width: fit-content;
+  margin-top: 16px;
+}
+
+.case__titleblock {
+  display: grid;
+  justify-items: start;
+  gap: clamp(16px, 1.6vw, 24px);
+}
+
+.case__appstore {
+  height: 50px;
+}
+
+.case__appstore .appstore__logo {
+  width: 27px;
+  height: 27px;
+}
+
+.case__appstore .appstore__big {
+  font-size: 21px;
+}
