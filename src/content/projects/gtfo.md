@@ -14,5 +14,6 @@ links:
   - { label: "Code", href: "https://github.com/Shahu-123/GTFO" }
 cover: ../../assets/covers/gtfo.jpg
 video: "/projects/gtfo.mp4"
+heroVideo: "/projects/gtfo-hero.mp4"
 ---
 A vision model turns a walkthrough video into a 3D room. A two-zone fire model and an escape simulation then show which items make the room dangerous, and why.
