@@ -4,8 +4,10 @@
  *
  * - The ring turns on its own, about once every 40 s. Scrolling past nudges it along, and it can be
  *   grabbed and spun with the pointer; it glides back to its own pace after a throw.
- * - Pointing at a photo slows the ring almost to a stop, brings that photo forward and shows its
- *   caption. Clicking it (the photo sinks and springs back) opens it large; arrows / keys step through.
+ * - Pointing at a photo slows the ring (it keeps cycling, gently), and the photos either side of it
+ *   slide away along the ring to give it room, the nearest most, easing back once the pointer moves on.
+ *   The photo itself comes forward a little with its caption, and the rest dim slightly. Clicking it
+ *   (it sinks and springs back) opens it large; arrows / keys step through.
  * - Tiles further back are drawn a little darker, so the ring reads as round.
  * - All motion runs off requestAnimationFrame time (no CSS transitions), so it stays smooth and can be
  *   recorded frame by frame. It sleeps while the section is off screen.
@@ -36,6 +38,9 @@ const TILT_X = 10; // deg: the ring leans back a little...
 const TILT_Y = -20; // ...and turns so its right side comes forward
 const BLADE = 32; // deg: every photo turned the same way, so neighbours overlap like louvres
 const PERSPECTIVE = 1500;
+const HOVER_SCALE = 1.06; // the pointed-at photo grows this much...
+const SPACE = 14; // ...and keeps this many px of clear space either side
+const FALLOFF = [1, 0.62, 0.34, 0.16, 0.06]; // how far the 1st, 2nd... neighbours move, of the 1st's push
 
 export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
   const stage = root.querySelector<HTMLElement>('[data-wheel-stage]')!;
@@ -43,9 +48,10 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
   const viewer = root.querySelector<HTMLElement>('[data-viewer]')!;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 18 tiles: every photo twice, in its own colours (his pick). The second round is shuffled so the two
-  // copies sit 6-8 places apart (never side by side, never exactly opposite), and no two wide photos touch.
-  const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 2, 0, 1, 5, 3, 8, 7, 4, 6];
+  // 24 tiles: his 12 photos twice, in their own colours (his pick). The second round is shuffled so the
+  // two copies sit 9-11 places apart (never side by side, never exactly opposite), and the two wide
+  // photos never touch.
+  const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 0, 4, 6, 3, 2, 5, 8, 9, 7, 11, 10];
 
   type Tile = {
     el: HTMLButtonElement;
@@ -57,6 +63,7 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     w: number;
     h: number;
     lift: number;
+    push: number; // px along the ring, making room for a pointed-at neighbour
     press: number; // seconds since it was pressed, or -1
     z: number; // depth toward the viewer, this frame
   };
@@ -70,14 +77,14 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     el.className = 'wheel__tile';
     el.setAttribute('aria-label', `Open photo: ${ph.caption}`);
     el.dataset.i = String(i);
-    el.innerHTML = `<img class="wheel__img" alt="" decoding="async" loading="lazy" draggable="false">
+    el.innerHTML = `<img class="wheel__img" alt="" decoding="async" draggable="false">
       <span class="wheel__shade"></span><span class="wheel__cap"></span>`;
     const img = el.querySelector('img')!;
     img.src = ph.tile;
     el.querySelector('.wheel__cap')!.textContent = ph.caption;
     if (i >= 9) el.tabIndex = -1; // one tab stop per photo
     frag.appendChild(el);
-    tiles.push({ el, img, shade: el.querySelector('.wheel__shade')!, cap: el.querySelector('.wheel__cap')!, p, a0: 0, w: 0, h: 0, lift: 0, press: -1, z: 0 });
+    tiles.push({ el, img, shade: el.querySelector('.wheel__shade')!, cap: el.querySelector('.wheel__cap')!, p, a0: 0, w: 0, h: 0, lift: 0, push: 0, press: -1, z: 0 });
   });
   ring.appendChild(frag);
 
@@ -89,7 +96,7 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     const r = stage.getBoundingClientRect();
     const narrow = r.width < 720;
     R = narrow ? r.width * 0.34 : Math.min(r.width * 0.33, r.height * 0.385);
-    const h = R * (narrow ? 0.5 : 0.46);
+    const h = R * (narrow ? 0.5 : 0.5);
     let total = 0;
     for (const t of tiles) {
       t.h = h;
@@ -114,7 +121,11 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
   let speed = reduced ? 0 : BASE_SPEED; // rad/s, eased toward its target
   let throwV = 0; // extra rad/s from a throw, fading out
   let scrollV = 0; // extra rad/s from scrolling past
-  let hovered: Tile | null = null;
+  let hovered: Tile | null = null; // the photo pointed at (or focused), this frame
+  let focused: Tile | null = null; // keyboard focus
+  let pointer: { x: number; y: number } | null = null; // last pointer position over the stage
+  let lostAt = -1; // when the pointer last slipped off the hovered photo (a short grace keeps it)
+  let dimAll = 0; // eased 0..1: the other photos dim while one is pointed at
   let tiltX = TILT_X;
   let tiltY = TILT_Y;
   let px = 0; // pointer over the stage, -1..1
@@ -130,6 +141,7 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
   const angleAt = (x: number, y: number) => Math.atan2(y - cy, x - cx);
 
   stage.addEventListener('pointermove', (e) => {
+    pointer = { x: e.clientX, y: e.clientY };
     const r = stage.getBoundingClientRect();
     px = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
     py = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
@@ -180,16 +192,13 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
   stage.addEventListener('pointerleave', () => {
     px = 0;
     py = 0;
+    pointer = null;
   });
+  // Which photo is under the pointer is checked every frame (below), not on enter/leave, because the
+  // photos move under a still pointer as the ring turns.
   for (const t of tiles) {
-    t.el.addEventListener('pointerenter', () => {
-      if (!drag?.moved) hovered = t;
-    });
-    t.el.addEventListener('pointerleave', () => {
-      if (hovered === t) hovered = null;
-    });
-    t.el.addEventListener('focus', () => (hovered = t));
-    t.el.addEventListener('blur', () => hovered === t && (hovered = null));
+    t.el.addEventListener('focus', () => (focused = t));
+    t.el.addEventListener('blur', () => focused === t && (focused = null));
     t.el.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -349,6 +358,24 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     cx = r.left + r.width / 2;
     cy = r.top + r.height / 2;
 
+    // The photo under the pointer (read before this frame writes anything, so it costs no extra layout).
+    if (drag?.moved || open >= 0) {
+      hovered = null;
+    } else if (pointer) {
+      const hit = document.elementFromPoint(pointer.x, pointer.y)?.closest<HTMLElement>('.wheel__tile');
+      const under = hit && ring.contains(hit) ? tiles[Number(hit.dataset.i)] : null;
+      if (under) {
+        hovered = under;
+        lostAt = -1;
+      } else if (hovered) {
+        // Slipped into a gap: hold on briefly so the space doesn't snap shut and open again.
+        if (lostAt < 0) lostAt = t;
+        if (t - lostAt > 160) hovered = null;
+      }
+    } else {
+      hovered = focused;
+    }
+
     // Entrance: the photos open out from the middle one after another as the section arrives.
     if (shownAt === -2) shownAt = t;
     const since = shownAt >= 0 ? (t - shownAt) / 1000 : reduced ? 99 : -1;
@@ -357,7 +384,7 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     const ds = window.scrollY - lastScroll;
     lastScroll = window.scrollY;
     if (!reduced) scrollV = follow(scrollV, clamp(ds / Math.max(dt, 1 / 120), -3000, 3000) * 0.0009, 6, dt);
-    const calm = hovered || open >= 0 ? 0.08 : 1;
+    const calm = open >= 0 ? 0.08 : hovered ? 0.35 : 1;
     const target = reduced ? 0 : BASE_SPEED * calm;
     speed = follow(speed, target, 3, dt);
     throwV = follow(throwV, 0, 1.1, dt);
@@ -372,9 +399,32 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
 
     const m = ringMatrix(tiltX, tiltY);
 
+    // Room for the pointed-at photo: its neighbours slide away along the ring, the nearest just clear of
+    // it, the next ones less, so the ring parts smoothly instead of one photo jumping.
+    const N = tiles.length;
+    const targets = new Array<number>(N).fill(0);
+    if (hovered) {
+      const k = tiles.indexOf(hovered);
+      const ak = hovered.a0 + phi + hovered.push / R;
+      // A photo's half-extent along the ring at this point: its width at the top and bottom of the ring,
+      // its height at the sides.
+      const ext = (tl: Tile, blade: number, sc: number) =>
+        (Math.abs(Math.sin(ak)) * tl.w * Math.cos((blade * Math.PI) / 180) + Math.abs(Math.cos(ak)) * tl.h) * sc / 2;
+      const mine = ext(hovered, BLADE * 0.3, HOVER_SCALE);
+      for (const side of [1, -1]) {
+        const n = tiles[(k + side + N) % N];
+        let gap = (n.a0 - hovered.a0) * side;
+        if (gap < 0) gap += TAU;
+        const need = Math.max(0, mine + ext(n, BLADE, 1) + SPACE - gap * R);
+        for (let r = 1; r < FALLOFF.length + 1; r++) targets[(k + side * r + N * 2) % N] = side * need * FALLOFF[r - 1];
+      }
+    }
+    dimAll = reduced ? (hovered ? 1 : 0) : follow(dimAll, hovered ? 1 : 0, 6, dt);
+
     for (let i = 0; i < tiles.length; i++) {
       const tl = tiles[i];
-      const a = tl.a0 + phi;
+      tl.push = reduced ? targets[i] : follow(tl.push, targets[i], 7, dt);
+      const a = tl.a0 + phi + tl.push / R;
       // Entrance, staggered round the ring.
       const k = since < 0 ? 0 : reduced ? 1 : ease((since - i * 0.035) / 0.9);
       const rr = R * (0.82 + 0.18 * k);
@@ -384,7 +434,7 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
       const z = y * m.sa - x * m.sb * m.ca;
       tl.z = z;
 
-      const want = hovered === tl && !drag?.moved ? 1 : 0;
+      const want = hovered === tl ? 1 : 0;
       tl.lift = reduced ? want : follow(tl.lift, want, 9, dt);
 
       // Press bounce: sinks over 80 ms, then springs back (scale 1 - .04 e^-9d cos 22d).
@@ -395,16 +445,19 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
         press = pt < 0.08 ? 1 - 0.04 * (pt / 0.08) : 1 - 0.04 * Math.exp(-9 * (pt - 0.08)) * Math.cos(22 * (pt - 0.08));
         if (pt > 1.2) tl.press = -1;
       }
-      const s = (0.9 + 0.1 * k) * (1 + 0.1 * tl.lift) * press;
+      const s = (0.9 + 0.1 * k) * (1 + (HOVER_SCALE - 1) * tl.lift) * press;
       const blade = BLADE * (1 - tl.lift * 0.7);
       tl.el.style.transform =
-        `translate3d(${x - tl.w / 2}px, ${y - tl.h / 2}px, ${tl.lift * 70}px) rotateY(${blade}deg) scale(${s})`;
+        `translate3d(${x - tl.w / 2}px, ${y - tl.h / 2}px, ${tl.lift * 50}px) rotateY(${blade}deg) scale(${s})`;
       tl.el.style.opacity = String(k);
-      const shade = clamp(0.5 - z / (R * 1.1), 0, 1) * 0.55 * (1 - tl.lift);
+      const shade = (clamp(0.5 - z / (R * 1.1), 0, 1) * 0.45 + 0.12 * dimAll) * (1 - tl.lift);
       tl.shade.style.opacity = String(shade);
       const c = clamp((tl.lift - 0.35) / 0.65, 0, 1);
       tl.cap.style.opacity = String(c);
-      tl.cap.style.transform = `translateY(${(1 - c) * -6}px)`;
+      // Under the photo, or over it on the lower part of the ring, so it never drops off the screen.
+      const above = y > R * 0.45;
+      if (c > 0) tl.cap.classList.toggle('wheel__cap--above', above);
+      tl.cap.style.transform = `translateY(${(1 - c) * (above ? 6 : -6)}px)`;
     }
 
     drawViewer(t);

@@ -1,29 +1,11 @@
 [
  {
-  "id": "uniform",
-  "aspect": 0.8,
-  "caption": "in SCDF whites",
-  "large": [
-   1024,
-   768
-  ]
- },
- {
   "id": "crew",
   "aspect": 1.3333,
   "caption": "the crew",
   "large": [
    1024,
    768
-  ]
- },
- {
-  "id": "helmet",
-  "aspect": 0.8,
-  "caption": "suited up",
-  "large": [
-   895,
-   1600
   ]
  },
  {
@@ -36,27 +18,18 @@
   ]
  },
  {
-  "id": "team",
-  "aspect": 1.3333,
-  "caption": "the team, with the trophy",
-  "large": [
-   480,
-   360
-  ]
- },
- {
-  "id": "pitching",
-  "aspect": 0.8,
-  "caption": "pitching, #40",
-  "large": [
-   1600,
-   1060
-  ]
- },
- {
-  "id": "stage",
-  "aspect": 0.8,
+  "id": "band",
+  "aspect": 1.3338,
   "caption": "on stage",
+  "large": [
+   1182,
+   665
+  ]
+ },
+ {
+  "id": "team",
+  "aspect": 0.75,
+  "caption": "with the gryphons",
   "large": [
    768,
    1024
@@ -64,20 +37,74 @@
  },
  {
   "id": "fielding",
-  "aspect": 0.8,
-  "caption": "fielding, #40",
+  "aspect": 0.7997,
+  "caption": "on the mound, #40",
   "large": [
    1600,
    1060
   ]
  },
  {
-  "id": "band",
-  "aspect": 1.3333,
-  "caption": "with the band",
+  "id": "uniform",
+  "aspect": 0.7995,
+  "caption": "in SCDF whites",
   "large": [
-   1182,
-   665
+   1024,
+   768
+  ]
+ },
+ {
+  "id": "party",
+  "aspect": 0.7503,
+  "caption": "a night out",
+  "large": [
+   724,
+   1086
+  ]
+ },
+ {
+  "id": "fire-station",
+  "aspect": 0.75,
+  "caption": "on shift",
+  "large": [
+   768,
+   1024
+  ]
+ },
+ {
+  "id": "dinner",
+  "aspect": 0.75,
+  "caption": "dinner with friends",
+  "large": [
+   768,
+   1024
+  ]
+ },
+ {
+  "id": "sofa",
+  "aspect": 0.75,
+  "caption": "hanging out",
+  "large": [
+   768,
+   1024
+  ]
+ },
+ {
+  "id": "cafe",
+  "aspect": 0.75,
+  "caption": "a new cafe",
+  "large": [
+   768,
+   1024
+  ]
+ },
+ {
+  "id": "bonsai",
+  "aspect": 0.75,
+  "caption": "me (really young) next to a tree (really old)",
+  "large": [
+   1200,
+   1600
   ]
  }
 ]
