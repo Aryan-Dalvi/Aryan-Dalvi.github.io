@@ -802,9 +802,17 @@ html.tx-arriving::after {
   text-transform: uppercase;
 }
 
-/* The first screen: back button and the name, big; the summary and skill tags along its bottom. */
-.case-hero {
+/* The first screen: back button and the name, big; the summary and skill tags along its bottom.
+   It stays where it is while the clip (next in .case-top, so painted over it) slides up and covers
+   it, as on iverson.inc's case studies. Where the clip is shorter than this screen (phones),
+   scripts/case-cover.ts sets --case-stick so the clip still covers it exactly as it reaches the top. */
+.case-top {
   position: relative;
+}
+
+.case-hero {
+  position: sticky;
+  top: var(--case-stick, 0px);
   display: grid;
   align-content: end;
   gap: 40px;
@@ -892,7 +900,7 @@ html.tx-arriving::after {
   list-style: none;
 }
 
-/* The clip, full-screen. */
+/* The clip, full-screen. Opaque, so nothing of the first screen shows through as it slides over. */
 .case-media {
   position: relative;
   margin: 0;

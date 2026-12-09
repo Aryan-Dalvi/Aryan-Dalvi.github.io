@@ -2,8 +2,9 @@
 /**
  * One page per project (laid out after iverson.inc's case studies, in our own code). Top: a back
  * button and the project's name, big; along the bottom of that first screen, the one-line summary
- * and the skill tags. Then the demo clip (or still) full-screen, with a Watch button that opens it
- * large with sound and controls. Then the facts in a narrow column on the left and the story on the
+ * and the skill tags. That screen stays where it is while the demo clip (or still) slides up over it
+ * to fill the screen (scripts/case-cover.ts), with a Watch button that opens it large with sound and
+ * controls. Then the facts in a narrow column on the left and the story on the
  * right. Last, the next project as a full-screen chapter, like on the home page.
  */
 import type { CollectionEntry } from 'astro:content';
@@ -51,48 +52,50 @@ const words = d.title.split(' ');
   </header>
 
   <main class="case" data-case>
-    <section class="case-hero">
-      <div class="case-hero__main">
-        <a class="back-pill" href={url('/#projects')} data-tx-link>
-          <span class="back-pill__icon" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
-          </span>
-          Back to projects
-        </a>
-        <h1 class="case-hero__title" aria-label={d.title}>
-          <span aria-hidden="true">
-            {words.map((w, i) => (
-              <>
-                <span class="case-hero__word" style={`--i:${i}`}>{w}</span>{' '}
-              </>
-            ))}
-          </span>
-        </h1>
-        {d.appStore && <AppStoreBadge class="case-hero__appstore" href={d.appStore} title={d.title} />}
-      </div>
-      <div class="case-hero__foot">
-        <p class="case-hero__lede">{d.tagline}</p>
-        {d.stack.length > 0 && (
-          <ul class="case-hero__tags" aria-label="Skills">
-            {d.stack.map((s) => <li class="tag">{s}</li>)}
-          </ul>
-        )}
-      </div>
-    </section>
+    <div class="case-top" data-case-top>
+      <section class="case-hero" data-case-hero>
+        <div class="case-hero__main">
+          <a class="back-pill" href={url('/#projects')} data-tx-link>
+            <span class="back-pill__icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4 3 8l4 4"></path></svg>
+            </span>
+            Back to projects
+          </a>
+          <h1 class="case-hero__title" aria-label={d.title}>
+            <span aria-hidden="true">
+              {words.map((w, i) => (
+                <>
+                  <span class="case-hero__word" style={`--i:${i}`}>{w}</span>{' '}
+                </>
+              ))}
+            </span>
+          </h1>
+          {d.appStore && <AppStoreBadge class="case-hero__appstore" href={d.appStore} title={d.title} />}
+        </div>
+        <div class="case-hero__foot">
+          <p class="case-hero__lede">{d.tagline}</p>
+          {d.stack.length > 0 && (
+            <ul class="case-hero__tags" aria-label="Skills">
+              {d.stack.map((s) => <li class="tag">{s}</li>)}
+            </ul>
+          )}
+        </div>
+      </section>
 
-    <figure class:list={['case-media', { 'case-media--contain': d.mediaFit === 'contain', 'case-media--light': d.lightCover }]}>
-      {heroVideo ? (
-        <>
-          <video src={url(heroVideo)} autoplay muted loop playsinline preload="auto" poster={d.cover?.src} aria-label={`${d.title} demo`}></video>
-          <button class="watch" type="button" data-watch aria-haspopup="dialog">
-            <svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M0 0v12l10-6z" fill="currentColor"></path></svg>
-            Watch
-          </button>
-        </>
-      ) : (
-        d.cover && <Image src={d.cover} alt="" widths={[1080, 1600, 2560]} sizes="100vw" loading="eager" />
-      )}
-    </figure>
+      <figure class:list={['case-media', { 'case-media--contain': d.mediaFit === 'contain', 'case-media--light': d.lightCover }]} data-case-media>
+        {heroVideo ? (
+          <>
+            <video src={url(heroVideo)} autoplay muted loop playsinline preload="auto" poster={d.cover?.src} aria-label={`${d.title} demo`}></video>
+            <button class="watch" type="button" data-watch aria-haspopup="dialog">
+              <svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M0 0v12l10-6z" fill="currentColor"></path></svg>
+              Watch
+            </button>
+          </>
+        ) : (
+          d.cover && <Image src={d.cover} alt="" widths={[1080, 1600, 2560]} sizes="100vw" loading="eager" />
+        )}
+      </figure>
+    </div>
 
     <section class="case-body">
       <dl class="case-facts">
@@ -149,7 +152,9 @@ const words = d.title.split(' ');
 
   <script>
     import { initChapters } from '../../scripts/chapters';
+    import { initCaseCover } from '../../scripts/case-cover';
     initChapters();
+    initCaseCover();
 
     // The first screen's entrance, once the page-change panel has lifted (or straight away).
     const main = document.querySelector<HTMLElement>('[data-case]');
