@@ -388,7 +388,7 @@ a:hover {
 }
 
 .chapter__veil,
-.chapter__pill {
+.cursor-pill {
   display: none;
 }
 
@@ -559,31 +559,38 @@ a:hover {
     pointer-events: none;
   }
 
-  /* "view project" follows the pointer over the frame. */
-  .chapter__pill {
+  /* "view project" stands in for the pointer over a frame. One for the page, fixed to the screen:
+     the script moves the outer box after the pointer each frame (no CSS transition on that, which
+     would restart on every mouse event), and the label inside only grows and fades in or out. */
+  .cursor-pill {
     display: block;
-    position: absolute;
+    position: fixed;
     left: 0;
     top: 0;
-    z-index: 2;
+    z-index: 20;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .cursor-pill__label {
+    display: block;
     padding: 12px 20px;
     border-radius: 999px;
     background: var(--bg);
     color: var(--ink);
     font-size: 16px;
     white-space: nowrap;
-    pointer-events: none;
     opacity: 0;
-    transform: translate(calc(var(--px, 50vw) - 50%), calc(var(--py, 50vh) - 50%)) scale(0.6);
+    transform: translate(-50%, -50%) scale(0.6);
     transition:
       opacity 0.2s linear,
       transform 0.5s var(--ease-out);
     box-shadow: 0 6px 24px rgb(23 25 26 / 0.18);
   }
 
-  .chapter__frame:hover .chapter__pill {
+  .cursor-pill.is-on .cursor-pill__label {
     opacity: 1;
-    transform: translate(calc(var(--px, 50vw) - 50%), calc(var(--py, 50vh) - 50%)) scale(1);
+    transform: translate(-50%, -50%) scale(1);
   }
 
   /* Below the frame, never over it. */
