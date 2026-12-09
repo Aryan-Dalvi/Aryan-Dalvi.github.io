@@ -1,6 +1,6 @@
 ---
 title: "TableTop"
-tagline: "A projector that turns a study table into a touch-driven to-do board."
+tagline: "A projector that turns a study table into a touch-driven interactive board."
 chapter: 03-campus
 date: 2026-12-05
 org: "Personal"
