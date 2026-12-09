@@ -20,13 +20,91 @@
   font-display: swap;
 }
 
+/* ---------- Colours: dark by default, light on the switch (components/ThemeSwitch.astro) ----------
+   The two inks of the site: dark mode is the light mode's two colours swapped. Everything that follows
+   the page's colour uses the tokens below. A few things keep their own colours in both modes, at the
+   foot of this file: the media frames, the page-change panel, the "view project" pill.
+   The tokens are registered so a change of theme fades over half a second instead of snapping. */
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #17191a;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fbfbf9;
+}
+@property --muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #94989d;
+}
+@property --line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(251 251 249 / 0.14);
+}
+@property --soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(251 251 249 / 0.08);
+}
+@property --soft-hover {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(251 251 249 / 0.14);
+}
+@property --lift {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(251 251 249 / 0.3);
+}
+@property --cta-hover {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+
 :root {
-  --bg: #fbfbf9;
-  --ink: #17191a;
-  --muted: #6a6e73;
-  --line: rgb(23 25 26 / 0.14);
+  --charcoal: #17191a;
+  --paper: #fbfbf9;
+  color-scheme: dark;
+  --bg: var(--charcoal);
+  --ink: var(--paper);
+  --muted: #94989d;
+  --line: rgb(251 251 249 / 0.14);
+  --soft: rgb(251 251 249 / 0.08); /* quiet fills, e.g. the back button */
+  --soft-hover: rgb(251 251 249 / 0.14);
+  --cta-hover: #fff;
+  --lift: rgb(251 251 249 / 0.3); /* hover shadows: a soft glow on the dark page */
   --font: 'Alte Haas Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: var(--paper);
+  --ink: var(--charcoal);
+  --muted: #6a6e73;
+  --line: rgb(23 25 26 / 0.14);
+  --soft: rgb(23 25 26 / 0.06);
+  --soft-hover: rgb(23 25 26 / 0.1);
+  --cta-hover: #000;
+  --lift: rgb(23 25 26 / 0.35);
+}
+
+/* Only while the switch is flipping (scripts/theme.ts), so nothing fades on a page load. */
+:root.theme-fading {
+  transition:
+    --bg 0.5s ease,
+    --ink 0.5s ease,
+    --muted 0.5s ease,
+    --line 0.5s ease,
+    --soft 0.5s ease,
+    --soft-hover 0.5s ease,
+    --cta-hover 0.5s ease,
+    --lift 0.5s ease;
 }
 
 *,
@@ -479,7 +557,7 @@ a:hover {
 
 .chapter__cta:hover {
   transform: translateY(-1px);
-  background: #000;
+  background: var(--cta-hover);
 }
 
 .chapter__cta svg {
@@ -644,6 +722,8 @@ a:hover {
 
 
 /* ---------- Page change (scripts/page-transition.ts) ---------- */
+/* The panel is charcoal with the name in paper in both modes (in dark mode it is the page's own colour,
+   as on iverson.inc, so the sweep never flashes light). */
 
 .page-tx {
   position: fixed;
@@ -651,7 +731,7 @@ a:hover {
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--ink);
+  background: var(--charcoal);
   clip-path: inset(100% 0% 0% 0%);
   pointer-events: none;
 }
@@ -662,7 +742,7 @@ html.tx-arriving::after {
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--bg);
+  color: var(--paper);
 }
 
 .page-tx__name {
@@ -680,7 +760,7 @@ html.tx-arriving::after {
 html.tx-arriving::before {
   content: '';
   inset: 0;
-  background: var(--ink);
+  background: var(--charcoal);
 }
 
 html.tx-arriving::after {
@@ -744,14 +824,14 @@ html.tx-arriving::after {
   height: 40px;
   padding: 0 18px 0 8px;
   border-radius: 999px;
-  background: rgb(23 25 26 / 0.06);
+  background: var(--soft);
   font-size: 15px;
   text-decoration: none;
   transition: background-color 0.2s;
 }
 
 .back-pill:hover {
-  background: rgb(23 25 26 / 0.1);
+  background: var(--soft-hover);
 }
 
 .back-pill__icon {
@@ -1218,7 +1298,7 @@ html.tx-arriving::after {
 }
 
 .appstore:hover {
-  box-shadow: 0 6px 18px -6px rgb(23 25 26 / 0.35);
+  box-shadow: 0 6px 18px -6px var(--lift);
 }
 
 .appstore:focus-visible {
@@ -1238,4 +1318,118 @@ html.tx-arriving::after {
 .case-hero__appstore {
   --badge-h: clamp(40px, 3.4vw, 50px);
   margin-left: calc(clamp(48px, 6.6vw, 104px) * 0.1);
+}
+
+/* ---------- Kept the same in both modes ---------- */
+/* "view project" by the pointer: a light pill, so it reads over the clips (most are dark). Also covers
+   the screen-fixed pill (.cursor-pill__label) the smooth-follow change brings in. */
+.chapter__pill,
+.cursor-pill__label {
+  background: var(--paper);
+  color: var(--charcoal);
+}
+
+/* ---------- Light / dark switch (components/ThemeSwitch.astro) ---------- */
+/* Top right of the first screen; it scrolls away with the page so it never sits over a clip. */
+.theme-switch {
+  position: absolute;
+  top: 16px;
+  right: clamp(14px, 2vw, 32px);
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-switch__track {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: border-color 0.2s;
+}
+
+.theme-switch:hover .theme-switch__track {
+  border-color: var(--muted);
+}
+
+/* The faint icon at the far end says what a click turns on. */
+.theme-switch__far {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  color: var(--muted);
+}
+
+.theme-switch__far--sun {
+  left: 6px;
+}
+
+.theme-switch__far--moon {
+  right: 6px;
+}
+
+.theme-switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  transform: translateX(22px);
+  transition: transform 0.45s var(--ease-out);
+}
+
+.theme-switch__knob svg {
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 12px;
+  transition:
+    opacity 0.3s linear,
+    transform 0.45s var(--ease-out);
+}
+
+/* Dark (the default): knob on the right, showing the moon. */
+.theme-switch__knob .theme-switch__sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+
+:root[data-theme='light'] .theme-switch__knob {
+  transform: none;
+}
+
+:root[data-theme='light'] .theme-switch__knob .theme-switch__sun {
+  opacity: 1;
+  transform: none;
+}
+
+:root[data-theme='light'] .theme-switch__knob .theme-switch__moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6);
+}
+
+.theme-switch:focus-visible {
+  outline-offset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch__knob,
+  .theme-switch__knob svg {
+    transition: none;
+  }
 }
