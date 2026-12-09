@@ -1544,7 +1544,7 @@ html.tx-arriving::after {
 }
 
 /* ---------- Side menu (components/SiteMenu.astro, scripts/menu.ts) ---------- */
-/* After iverson.inc's menu, in the middle of the left edge: a white card, the same blue as the Hike
+/* After iverson.inc's menu, top left like theirs: a white card, the same blue as the Hike
    grain photos (#0240C6). Sizes are iverson's at a 1440 px wide screen. The script draws the card's
    unrolling (clip-path on the white), the name's scale, the rows and the dot. */
 
@@ -1561,7 +1561,7 @@ html.tx-arriving::after {
   --menu-bar: 43px;
   --menu-h: calc(143px + var(--rows, 5) * 28px);
   position: fixed;
-  top: calc(50% - var(--menu-h) / 2);
+  top: 24px;
   left: 20px;
   z-index: 40; /* over the page and the "view project" pill, under the opened photo (50) and the page change (100) */
   display: flex;
