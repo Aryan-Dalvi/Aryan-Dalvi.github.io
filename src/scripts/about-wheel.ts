@@ -51,7 +51,7 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
   // 24 tiles: his 12 photos twice, in their own colours (his pick). The second round is shuffled so the
   // two copies sit 9-11 places apart (never side by side, never exactly opposite), and the two wide
   // photos never touch.
-  const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 0, 4, 6, 3, 2, 5, 8, 9, 7, 11, 10];
+  const order = photos.map((_, i) => i); // one of each
 
   type Tile = {
     el: HTMLButtonElement;
@@ -74,7 +74,7 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'wheel__tile';
-    el.setAttribute('aria-label', `Open photo: ${ph.caption}`);
+    el.setAttribute('aria-label', ph.caption ? `Open photo: ${ph.caption}` : `Open photo ${p + 1} of ${photos.length}`);
     el.dataset.i = String(i);
     el.innerHTML = `<img class="wheel__img" alt="" decoding="async" draggable="false">
       <span class="wheel__shade"></span>`;
@@ -102,7 +102,7 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     const r = stage.getBoundingClientRect();
     const narrow = r.width < 720;
     R = narrow ? r.width * 0.34 : Math.min(r.width * 0.33, r.height * 0.385);
-    const h = R * (narrow ? 0.5 : 0.5);
+    const h = R * 0.58; // one copy of each photo: big enough to close the ring
     let total = 0;
     for (const t of tiles) {
       t.h = h;
@@ -175,7 +175,7 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     }
   });
   stage.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || (e.target as HTMLElement).closest('a')) return;
     const tileEl = (e.target as HTMLElement).closest<HTMLButtonElement>('.wheel__tile');
     const tile = tileEl ? tiles[Number(tileEl.dataset.i)] : null;
     if (tile) tile.press = 0;
@@ -473,7 +473,7 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
         pillOf = top;
         pill.textContent = photos[top.p].caption;
       }
-      const c = clamp((top.lift - 0.35) / 0.65, 0, 1);
+      const c = photos[top.p].caption ? clamp((top.lift - 0.35) / 0.65, 0, 1) : 0;
       const floor = Math.min(window.innerHeight, r.bottom) - 8;
       const above = Math.sin(top.a0 + phi + top.push / R) > 0.45 || topRect.bottom + 10 + pillH > floor;
       const left = clamp(topRect.left, r.left + 8, r.right - pillW - 8) - r.left;

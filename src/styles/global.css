@@ -1654,8 +1654,8 @@ html.tx-arriving::after {
   top: 50%;
   z-index: 2;
   /* Kept inside the hollow of the ring, clear of the photos passing at its sides. */
-  width: min(calc(var(--ring-r, 300px) * 1.08), 92vw);
-  max-width: min(calc(var(--ring-r, 300px) * 1.08), 92vw);
+  width: min(calc(var(--ring-r, 300px) * 1.02), 92vw);
+  max-width: min(calc(var(--ring-r, 300px) * 1.02), 92vw);
   transform: translate(-50%, -50%);
   font-size: clamp(15px, 1.1vw, 18px);
   line-height: 1.65;
@@ -1672,10 +1672,16 @@ html.tx-arriving::after {
   font-weight: 700;
 }
 
-.about__hint {
-  margin-top: 16px !important;
-  font-size: 13px;
-  color: var(--muted);
+.about__text a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  pointer-events: auto;
+}
+
+.about__text a:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* Narrow screens: a smaller ring, the words under it. */
