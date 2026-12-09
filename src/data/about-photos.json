@@ -1,0 +1,83 @@
+[
+ {
+  "id": "uniform",
+  "aspect": 0.8,
+  "caption": "in SCDF whites",
+  "large": [
+   1024,
+   768
+  ]
+ },
+ {
+  "id": "crew",
+  "aspect": 1.3333,
+  "caption": "the crew",
+  "large": [
+   1024,
+   768
+  ]
+ },
+ {
+  "id": "helmet",
+  "aspect": 0.8,
+  "caption": "suited up",
+  "large": [
+   895,
+   1600
+  ]
+ },
+ {
+  "id": "smile",
+  "aspect": 0.8,
+  "caption": "just me",
+  "large": [
+   1182,
+   665
+  ]
+ },
+ {
+  "id": "team",
+  "aspect": 1.3333,
+  "caption": "the team, with the trophy",
+  "large": [
+   480,
+   360
+  ]
+ },
+ {
+  "id": "pitching",
+  "aspect": 0.8,
+  "caption": "pitching, #40",
+  "large": [
+   1600,
+   1060
+  ]
+ },
+ {
+  "id": "stage",
+  "aspect": 0.8,
+  "caption": "on stage",
+  "large": [
+   768,
+   1024
+  ]
+ },
+ {
+  "id": "fielding",
+  "aspect": 0.8,
+  "caption": "fielding, #40",
+  "large": [
+   1600,
+   1060
+  ]
+ },
+ {
+  "id": "band",
+  "aspect": 1.3333,
+  "caption": "with the band",
+  "large": [
+   1182,
+   665
+  ]
+ }
+]
