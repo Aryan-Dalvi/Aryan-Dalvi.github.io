@@ -2,13 +2,11 @@
 /**
  * The projects, as full-screen chapters (components/Chapter.astro, scripts/chapters.ts).
  */
-import { getCollection } from 'astro:content';
 import Chapter from './Chapter.astro';
+import { shownProjects } from '../lib/projects';
 
-// Newest first.
-const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-);
+// In the order set by each project's `order` field (lib/projects.ts).
+const projects = await shownProjects();
 ---
 <section class="works" id="projects" aria-labelledby="projects-title">
   <h2 id="projects-title" class="works__title">Projects</h2>
