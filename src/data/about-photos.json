@@ -1,0 +1,110 @@
+[
+ {
+  "id": "crew",
+  "aspect": 1.3333,
+  "caption": "",
+  "large": [
+   1024,
+   768
+  ]
+ },
+ {
+  "id": "smile",
+  "aspect": 0.8,
+  "caption": "Me",
+  "large": [
+   1182,
+   665
+  ]
+ },
+ {
+  "id": "band",
+  "aspect": 1.3338,
+  "caption": "Pretty sure my mic was off",
+  "large": [
+   1182,
+   665
+  ]
+ },
+ {
+  "id": "team",
+  "aspect": 0.75,
+  "caption": "Pics took precedence",
+  "large": [
+   768,
+   1024
+  ]
+ },
+ {
+  "id": "fielding",
+  "aspect": 0.7997,
+  "caption": "On the mound",
+  "large": [
+   1600,
+   1060
+  ]
+ },
+ {
+  "id": "uniform",
+  "aspect": 0.7995,
+  "caption": "",
+  "large": [
+   1024,
+   768
+  ]
+ },
+ {
+  "id": "party",
+  "aspect": 0.7503,
+  "caption": "Night out with friends",
+  "large": [
+   724,
+   1086
+  ]
+ },
+ {
+  "id": "fire-station",
+  "aspect": 0.75,
+  "caption": "The YearnOut squad",
+  "large": [
+   768,
+   1024
+  ]
+ },
+ {
+  "id": "dinner",
+  "aspect": 0.75,
+  "caption": "FLOATS",
+  "large": [
+   768,
+   1024
+  ]
+ },
+ {
+  "id": "sofa",
+  "aspect": 0.75,
+  "caption": "FLOATS (pt 2)",
+  "large": [
+   768,
+   1024
+  ]
+ },
+ {
+  "id": "cafe",
+  "aspect": 0.75,
+  "caption": "First time at June Coffee",
+  "large": [
+   768,
+   1024
+  ]
+ },
+ {
+  "id": "bonsai",
+  "aspect": 0.75,
+  "caption": "Me (really youthful) next to a tree (really old)",
+  "large": [
+   1200,
+   1600
+  ]
+ }
+]
