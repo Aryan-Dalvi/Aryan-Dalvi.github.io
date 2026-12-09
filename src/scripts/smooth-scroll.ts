@@ -6,7 +6,13 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
+let lenis: Lenis | null = null;
+
 export function initSmoothScroll(): Lenis | null {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-  return new Lenis({ lerp: 0.1, anchors: true, autoRaf: true });
+  lenis = new Lenis({ lerp: 0.1, anchors: true, autoRaf: true });
+  return lenis;
 }
+
+/** The running Lenis, if smooth scrolling is on (for glides started from code, e.g. the menu). */
+export const getLenis = (): Lenis | null => lenis;

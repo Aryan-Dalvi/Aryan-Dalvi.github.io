@@ -43,6 +43,8 @@ export function initCursorPill(frames: HTMLElement[], active: () => boolean): vo
 
   const over = () => {
     if (!inWindow || !active()) return false;
+    // Not while the pointer is on the side menu, which floats over the frames.
+    if (document.elementFromPoint(px, py)?.closest('[data-menu]')) return false;
     const vh = window.innerHeight;
     for (const f of frames) {
       const r = f.getBoundingClientRect();

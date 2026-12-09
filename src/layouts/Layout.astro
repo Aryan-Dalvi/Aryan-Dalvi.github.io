@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { url } from '../lib/url';
 import { site } from '../data/site';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
+import SiteMenu from '../components/SiteMenu.astro';
 
 interface Props {
   title?: string;
@@ -27,6 +28,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="sitemap" href={url('/sitemap-index.xml')} />
     <link rel="preload" href={url('/fonts/alte-haas-grotesk/AlteHaasGrotesk-Regular.woff2')} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={url('/fonts/alte-haas-grotesk/AlteHaasGrotesk-Bold.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={url('/fonts/menu/archivo-expanded-800.woff2')} as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -51,13 +53,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <ThemeSwitch />
+    <SiteMenu />
     <slot />
     <script>
       import { initSmoothScroll } from '../scripts/smooth-scroll';
       import { initPageTransition } from '../scripts/page-transition';
       import { initThemeSwitch } from '../scripts/theme';
+      import { initMenu } from '../scripts/menu';
       initThemeSwitch();
       initSmoothScroll();
+      initMenu();
       initPageTransition();
     </script>
   </body>
