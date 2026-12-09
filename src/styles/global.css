@@ -1172,12 +1172,6 @@ html.tx-arriving::after {
   font-weight: 700;
 }
 
-.soon__note {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
 .soon__list {
   margin: 0;
   padding: 0;
