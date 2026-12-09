@@ -1631,11 +1631,11 @@ html.tx-arriving::after {
 }
 
 /* The caption, a small pill under the photo that is pointed at. */
-.wheel__cap {
+.wheel__pill {
   position: absolute;
   left: 0;
-  top: 100%;
-  margin-top: 10px;
+  top: 0;
+  z-index: 3;
   padding: 5px 11px 4px;
   border-radius: 999px;
   background: var(--ink);
@@ -1645,12 +1645,7 @@ html.tx-arriving::after {
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-}
-
-.wheel__cap--above {
-  top: auto;
-  bottom: 100%;
-  margin: 0 0 10px;
+  will-change: transform, opacity;
 }
 
 .about__text {

@@ -57,7 +57,6 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     el: HTMLButtonElement;
     img: HTMLImageElement;
     shade: HTMLElement;
-    cap: HTMLElement;
     p: number;
     a0: number; // its place round the ring, radians
     w: number;
@@ -78,15 +77,22 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     el.setAttribute('aria-label', `Open photo: ${ph.caption}`);
     el.dataset.i = String(i);
     el.innerHTML = `<img class="wheel__img" alt="" decoding="async" draggable="false">
-      <span class="wheel__shade"></span><span class="wheel__cap"></span>`;
+      <span class="wheel__shade"></span>`;
     const img = el.querySelector('img')!;
     img.src = ph.tile;
-    el.querySelector('.wheel__cap')!.textContent = ph.caption;
-    if (i >= 9) el.tabIndex = -1; // one tab stop per photo
+    if (i >= photos.length) el.tabIndex = -1; // one tab stop per photo
     frag.appendChild(el);
-    tiles.push({ el, img, shade: el.querySelector('.wheel__shade')!, cap: el.querySelector('.wheel__cap')!, p, a0: 0, w: 0, h: 0, lift: 0, push: 0, press: -1, z: 0 });
+    tiles.push({ el, img, shade: el.querySelector('.wheel__shade')!, p, a0: 0, w: 0, h: 0, lift: 0, push: 0, press: -1, z: 0 });
   });
   ring.appendChild(frag);
+
+  // The caption of the photo in front: one flat pill over the ring (inside the 3D ring a neighbouring
+  // photo could hide it), placed from where that photo was drawn last frame.
+  const pill = document.createElement('span');
+  pill.className = 'wheel__pill';
+  pill.setAttribute('aria-hidden', 'true');
+  stage.appendChild(pill);
+  let pillOf: Tile | null = null;
 
   // ---------- Size: radius and tiles from the stage ----------
   let R = 300;
@@ -357,6 +363,12 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     const r = stage.getBoundingClientRect();
     cx = r.left + r.width / 2;
     cy = r.top + r.height / 2;
+    // The most lifted photo, and where it is on screen (read now, before this frame writes anything).
+    let top: Tile | null = null;
+    for (const tl of tiles) if (tl.lift > 0.01 && (!top || tl.lift > top.lift)) top = tl;
+    const topRect = top?.el.getBoundingClientRect();
+    const pillW = pill.offsetWidth;
+    const pillH = pill.offsetHeight;
 
     // The photo under the pointer (read before this frame writes anything, so it costs no extra layout).
     if (drag?.moved || open >= 0) {
@@ -452,12 +464,25 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
       tl.el.style.opacity = String(k);
       const shade = (clamp(0.5 - z / (R * 1.1), 0, 1) * 0.45 + 0.12 * dimAll) * (1 - tl.lift);
       tl.shade.style.opacity = String(shade);
-      const c = clamp((tl.lift - 0.35) / 0.65, 0, 1);
-      tl.cap.style.opacity = String(c);
-      // Under the photo, or over it on the lower part of the ring, so it never drops off the screen.
-      const above = y > R * 0.45;
-      if (c > 0) tl.cap.classList.toggle('wheel__cap--above', above);
-      tl.cap.style.transform = `translateY(${(1 - c) * (above ? 6 : -6)}px)`;
+    }
+
+    // Caption pill: under the photo; over it on the lower part of the ring (so it sits in the hollow) or
+    // when it would run off the bottom of the screen.
+    if (top && topRect) {
+      if (pillOf !== top) {
+        pillOf = top;
+        pill.textContent = photos[top.p].caption;
+      }
+      const c = clamp((top.lift - 0.35) / 0.65, 0, 1);
+      const floor = Math.min(window.innerHeight, r.bottom) - 8;
+      const above = Math.sin(top.a0 + phi + top.push / R) > 0.45 || topRect.bottom + 10 + pillH > floor;
+      const left = clamp(topRect.left, r.left + 8, r.right - pillW - 8) - r.left;
+      const y = (above ? topRect.top - 10 - pillH : topRect.bottom + 10) - r.top;
+      pill.style.opacity = String(c);
+      pill.style.transform = `translate3d(${left}px, ${y + (1 - c) * (above ? 6 : -6)}px, 0)`;
+    } else if (pillOf) {
+      pillOf = null;
+      pill.style.opacity = '0';
     }
 
     drawViewer(t);
