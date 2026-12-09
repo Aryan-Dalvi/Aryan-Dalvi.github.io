@@ -51,7 +51,12 @@ const projects = defineCollection({
       mediaFit: z.enum(['cover', 'contain']).optional(),
       // true for a light cover (like the YearnOut icon on white): no dark scrim, the name sits in ink
       lightCover: z.boolean().optional(),
-      /** true hides the project everywhere (no chapter, no page) but keeps its file and media for later. */
+      /**
+       * true lists the project under "In the works" after the projects (name, tagline and a
+       * "coming soon" tag only): no chapter, no page, nothing to click. Delete the line once it's done.
+       */
+      comingSoon: z.boolean().default(false),
+      /** true hides the project everywhere (no chapter, no page, not in "In the works") but keeps its file and media. */
       draft: z.boolean().default(false),
     }),
 });

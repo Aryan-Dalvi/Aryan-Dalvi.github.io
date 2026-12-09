@@ -11,7 +11,8 @@ stack: ["Python", "OpenCV", "Computer vision", "TypeScript", "iPhone"]
 # Cover: an AI-generated field photo with the app's behind-the-scenes overlay drawn on it
 # (source and tools in project files watchmyballs-card/).
 cover: ../../assets/covers/watchmyballs.jpg
-# Hidden until it is finished (Aryan, 2026-12-09). Set draft: false to bring it back.
-draft: true
+# Listed under "In the works" until it is finished (Aryan, 2026-12-09). Delete this line to give it
+# its full chapter and page again.
+comingSoon: true
 ---
 A fixed iPhone behind the backstop tracks every runner, base and fielder, and a second phone on the fielder's head films what they see. The system works out where that head camera points in every frame and draws the call on the real field: a beacon on the target base and a few short labels, built so it never covers the ball. Phase 1 covers outfielders on fair balls to the outfield under NUS Inter-Hall Games rules, built with a teammate over the 2026–27 winter break.

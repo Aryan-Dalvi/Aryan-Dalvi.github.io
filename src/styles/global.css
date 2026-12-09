@@ -1146,6 +1146,105 @@ html.tx-arriving::after {
   }
 }
 
+/* ---------- In the works (components/InTheWorks.astro) ----------
+   Unfinished projects after the chapters: name, one-line idea, "coming soon". Plain text on purpose,
+   with no hover and nothing to click, so none of it reads as a project to open. */
+
+.soon {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 20px clamp(56px, 7vw, 96px);
+}
+
+.soon__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.soon__title {
+  margin: 0;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 700;
+}
+
+.soon__note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.soon__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soon__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 24px;
+  align-items: baseline;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: default;
+}
+
+.soon__name {
+  font-size: clamp(22px, 2.3vw, 34px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+
+.soon__idea {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  max-width: 56ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.soon__tag {
+  gap: 7px;
+}
+
+.soon__tag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+/* Wider screens: name, idea and tag on one line, across the page like the chapter details. */
+@media (min-width: 1080px) {
+  .soon {
+    max-width: none;
+    padding: 0 clamp(20px, 2vw, 32px) clamp(72px, 9vw, 128px);
+  }
+
+  .soon__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
+    gap: 32px;
+    padding: 26px 0;
+  }
+
+  .soon__idea {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
 /* ---------- Contact ---------- */
 
 .contact {
