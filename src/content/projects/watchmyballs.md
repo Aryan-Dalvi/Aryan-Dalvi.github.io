@@ -1,6 +1,6 @@
 ---
-title: "Watch My Balls"
-tagline: "Software that watches a slowpitch softball play as it happens and tells a fielder, on smart glasses, what to do with the ball."
+title: "Project WatchMyBalls"
+tagline: "Software that watches a live Softball play and tells a fielder, on smart glasses, what to do with the ball."
 chapter: 03-campus
 date: 2026-12-07
 org: "Personal"
