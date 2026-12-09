@@ -14,6 +14,8 @@
  * Narrow screens, touch and reduced motion: the CSS stacks everything and this only plays each clip
  * while it is on screen.
  */
+import { initCursorPill } from './cursor-pill';
+
 // Must match the media query on the chapter styles in global.css.
 const WIDE = window.matchMedia('(min-width: 1080px) and (hover: hover) and (pointer: fine)');
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,7 +31,6 @@ interface Chapter {
   frame: HTMLElement;
   details: HTMLElement;
   video: HTMLVideoElement | null;
-  scale: number;
 }
 
 function load(video: HTMLVideoElement, big: boolean) {
@@ -53,7 +54,6 @@ export function initChapters(): void {
     frame: el.querySelector<HTMLElement>('[data-chapter-frame]')!,
     details: el.querySelector<HTMLElement>('[data-chapter-details]')!,
     video: el.querySelector<HTMLVideoElement>('video[data-src]'),
-    scale: 1,
   }));
   if (!chapters.length) return;
 
@@ -84,7 +84,6 @@ export function initChapters(): void {
       // The veil lifts over the last three quarters of that.
       const lift = clamp01((vh * 0.75 - ft) / (vh * 0.75));
       const scale = START_SCALE + (1 - START_SCALE) * grow;
-      c.scale = scale;
       c.frame.style.transform = `scale(${scale.toFixed(4)})`;
       c.frame.style.setProperty('--veil', (VEIL * (1 - lift)).toFixed(3));
 
@@ -110,14 +109,11 @@ export function initChapters(): void {
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', queue);
 
-  // The "view project" pill follows the pointer over the frame.
-  for (const c of chapters) {
-    c.frame.addEventListener('pointermove', (e) => {
-      const r = c.frame.getBoundingClientRect();
-      c.frame.style.setProperty('--px', `${((e.clientX - r.left) / c.scale).toFixed(1)}px`);
-      c.frame.style.setProperty('--py', `${((e.clientY - r.top) / c.scale).toFixed(1)}px`);
-    });
-  }
+  // The "view project" pill glides after the pointer over the frames.
+  initCursorPill(
+    chapters.map((c) => c.frame),
+    scrubbing,
+  );
 
   // ---- Narrow screens, touch and reduced motion: play each clip while it is mostly on screen ----
   const seen = new IntersectionObserver(
