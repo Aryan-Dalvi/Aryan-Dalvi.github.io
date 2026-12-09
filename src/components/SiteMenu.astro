@@ -1,0 +1,61 @@
+---
+/**
+ * The side menu, after iverson.inc's: a small white card at the top left with the name
+ * on top and the sections under it. It opens on its own at the top and at the end of the page and
+ * folds up to just the name bar in between; clicking the bar opens and closes it. A dot glides to the
+ * row the pointer is level with, anywhere across the card, and pushes that row out.
+ * Behaviour: scripts/menu.ts. Look: "Side menu" in global.css.
+ *
+ * On the home page the links scroll to the sections; on other pages they go home first (page change).
+ */
+import { url } from '../lib/url';
+import { site } from '../data/site';
+
+const home = Astro.url.pathname === url('/') || Astro.url.pathname === url('/index.html');
+const at = (hash: string) => (home ? `#${hash}` : url(`/#${hash}`));
+
+const items = [
+  { label: 'Projects', href: at('projects'), section: 'projects' },
+  { label: 'In the works', href: at('in-the-works'), section: 'in-the-works' },
+  { label: 'About', href: at('about'), section: 'about' },
+  { label: 'Resume', href: url(site.resumePath), external: true },
+  { label: 'Contact', href: at('contact'), section: 'contact' },
+];
+const initials = site.name
+  .split(/\s+/)
+  .map((w) => w[0])
+  .join('');
+const year = new Date().getFullYear();
+---
+<div class="menu" style={`--rows:${items.length}`} data-menu data-current={home ? '' : 'projects'}>
+  <div class="menu__bg" data-menu-bg aria-hidden="true"><span class="menu__edge" data-menu-edge></span></div>
+  <div class="menu__bar" data-menu-bar>
+    <button class="menu__toggle" type="button" aria-expanded="false" aria-label="Menu" data-menu-toggle>
+      <svg class="menu__dots" viewBox="0 0 10 3" width="10" height="3" fill="currentColor" aria-hidden="true">
+        <circle cx="1.5" cy="1.5" r="1.5" data-menu-dot-l></circle>
+        <circle cx="8.5" cy="1.5" r="1.5" data-menu-dot-r></circle>
+      </svg>
+    </button>
+    <a class="menu__home" href={url('/')} data-menu-home {...(home ? {} : { 'data-tx-link': '' })}>
+      <span class="menu__name" data-menu-name>{site.name}</span>
+    </a>
+  </div>
+  <nav class="menu__nav" aria-label="Sections">
+    <span class="menu__dot" aria-hidden="true" data-menu-marker></span>
+    <ul class="menu__list" data-menu-list>
+      {items.map((it) => (
+        <li class="menu__item" data-menu-item data-section={it.section ?? ''}>
+          <a
+            class="menu__link"
+            href={it.href}
+            {...(it.external ? { target: '_blank', rel: 'noopener' } : {})}
+            {...(!it.external && !home ? { 'data-tx-link': '' } : {})}
+          ><span class="menu__label" data-menu-label>{it.label}</span></a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="menu__foot" data-menu-foot aria-hidden="true">
+    <span>{initials}</span><span>{year}</span>
+  </div>
+</div>
