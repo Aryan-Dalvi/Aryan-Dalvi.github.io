@@ -867,8 +867,15 @@ html.tx-arriving::after {
   text-wrap: balance;
 }
 
+/* Each word is its own box so it can blur in on its own. The lines are tighter (0.95) than the font
+   (about 1.19), so the tails of g, p and y hang about 0.1em below a word's box, and a browser can clip
+   a blurred box's paint to that box, which cut off the g in "agent" and "engineer".
+   The padding makes the box tall and wide enough for every tail; the negative margins take the same
+   room back, so the words sit exactly where they did. */
 .case-hero__word {
   display: inline-block;
+  padding: 0 0.06em 0.2em;
+  margin: 0 -0.06em -0.2em;
 }
 
 .case-hero__foot {
@@ -1130,9 +1137,10 @@ html.tx-arriving::after {
     transform: translateY(12px);
   }
 
+  /* Ends on no filter at all (not blur(0)), so the settled name is drawn like plain text. */
   .case.is-revealed .case-hero__word {
     opacity: 1;
-    filter: blur(0);
+    filter: none;
     transform: none;
     transition:
       opacity 0.4s linear calc(var(--i) * 0.08s),
