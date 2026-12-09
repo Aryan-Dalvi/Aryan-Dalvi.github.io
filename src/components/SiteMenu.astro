@@ -17,6 +17,7 @@ const at = (hash: string) => (home ? `#${hash}` : url(`/#${hash}`));
 const items = [
   { label: 'Projects', href: at('projects'), section: 'projects' },
   { label: 'In the works', href: at('in-the-works'), section: 'in-the-works' },
+  { label: 'About', href: at('about'), section: 'about' },
   { label: 'Resume', href: url(site.resumePath), external: true },
   { label: 'Contact', href: at('contact'), section: 'contact' },
 ];

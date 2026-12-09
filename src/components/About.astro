@@ -1,0 +1,58 @@
+---
+/**
+ * "About me" (MOCK-UP): a few lines in the hollow of a slowly turning ring of photos, after the photo
+ * wheel on iverson.inc/work/hike. Behaviour: scripts/about-wheel.ts. Photos: public/about/ (cut by the
+ * mock-up's build_images.py from the originals Aryan sent).
+ */
+import photos from '../data/about-photos.json';
+import { url } from '../lib/url';
+
+const list = photos.map((p) => ({
+  id: p.id,
+  aspect: p.aspect,
+  caption: p.caption,
+  tile: url(`/about/tiles/${p.id}.jpg`),
+  large: url(`/about/large/${p.id}.jpg`),
+  largeSize: p.large,
+}));
+---
+<section class="about" id="about" aria-labelledby="about-title" data-about>
+  <h2 id="about-title" class="about__title">About me</h2>
+  <div class="about__body">
+    <div class="about__stage" data-wheel-stage>
+      <div class="wheel" data-wheel-ring role="group" aria-label="Photos of Aryan"></div>
+    </div>
+    <div class="about__text">
+      <p><strong>off the keyboard</strong>, you will most likely find me on the mound, hanging out with friends, or exploring new cafes. I also love watching movies, so you can find me on <a href="https://letterboxd.com/Aryanmcaryan/" target="_blank" rel="noopener">Letterboxd</a></p>
+    </div>
+  </div>
+
+  <div class="viewer" data-viewer data-lenis-prevent hidden>
+    <div class="viewer__backdrop" data-viewer-backdrop></div>
+    <img class="viewer__img" data-viewer-img alt="" />
+    <div class="viewer__meta" data-viewer-chrome>
+      <span data-viewer-cap></span>
+      <span class="viewer__count" data-viewer-count></span>
+    </div>
+    <button class="viewer__btn viewer__close" type="button" data-viewer-close data-viewer-chrome>
+      close
+      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"></path></svg>
+    </button>
+    <button class="viewer__btn viewer__arrow viewer__arrow--prev" type="button" aria-label="Previous photo" data-viewer-prev data-viewer-chrome>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+    </button>
+    <button class="viewer__btn viewer__arrow viewer__arrow--next" type="button" aria-label="Next photo" data-viewer-next data-viewer-chrome>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+  <script is:inline type="application/json" data-about-photos set:html={JSON.stringify(list)}></script>
+</section>
+
+<script>
+  import { initAboutWheel } from '../scripts/about-wheel';
+  const root = document.querySelector<HTMLElement>('[data-about]');
+  if (root) {
+    const photos = JSON.parse(root.querySelector('[data-about-photos]')!.textContent!);
+    initAboutWheel(root, photos);
+  }
+</script>
