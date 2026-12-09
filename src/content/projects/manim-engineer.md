@@ -3,6 +3,7 @@ title: "manim-engineer"
 tagline: "Turns the hard parts of a research paper or talk into short, verified Manim animations."
 chapter: 05-explaining
 date: 2026-09-01
+order: 4
 org: "Personal"
 metric: "85% lower LLM cost"
 # TODO (Aryan): spark: which paper or talk made you wish this existed?

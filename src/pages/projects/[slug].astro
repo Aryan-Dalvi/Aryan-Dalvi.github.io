@@ -6,17 +6,16 @@
  * large with sound and controls. Then the facts in a narrow column on the left and the story on the
  * right. Last, the next project as a full-screen chapter, like on the home page.
  */
-import { getCollection, type CollectionEntry } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Chapter from '../../components/Chapter.astro';
 import AppStoreBadge from '../../components/AppStoreBadge.astro';
 import { url } from '../../lib/url';
+import { shownProjects } from '../../lib/projects';
 
 export async function getStaticPaths() {
-  const all = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-  );
+  const all = await shownProjects();
   return all.map((p, i) => ({
     params: { slug: p.id },
     props: { project: p, next: all[(i + 1) % all.length] },

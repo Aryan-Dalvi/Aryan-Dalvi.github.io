@@ -1,0 +1,28 @@
+---
+/**
+ * "In the works": projects that aren't finished yet (frontmatter `comingSoon: true`), after the full
+ * chapters. Only the name, the one-line idea and a "coming soon" tag. No picture, no demo, no link,
+ * so nothing here looks like something to open.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+---
+<section class="soon" aria-labelledby="soon-title">
+  <div class="soon__head">
+    <h3 class="soon__title" id="soon-title">In the works</h3>
+    <p class="soon__note">Ideas I'm building now. Write-ups and demos once they're done.</p>
+  </div>
+  <ul class="soon__list">
+    {projects.map((p) => (
+      <li class="soon__row">
+        <span class="soon__name">{p.data.title}</span>
+        <p class="soon__idea">{p.data.tagline}</p>
+        <span class="tag soon__tag">coming soon</span>
+      </li>
+    ))}
+  </ul>
+</section>

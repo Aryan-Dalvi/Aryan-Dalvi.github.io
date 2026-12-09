@@ -3,6 +3,7 @@ title: "GTFO: Get the fire out"
 tagline: "Film a room with your phone and see how a fire would spread and how you'd get out."
 chapter: 04-wider-world
 date: 2026-09-01
+order: 3
 org: "Personal"
 metric: "≈ US$0.20 per room model"
 spark: "Two years as an SCDF Fire & Rescue Officer, and the question of how dangerous an ordinary room really is."
