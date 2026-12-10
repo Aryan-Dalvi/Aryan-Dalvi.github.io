@@ -14,14 +14,15 @@ const year = new Date().getFullYear();
       <!-- His photo of a hedge garden in fog (sunflower-dress statue) in the blue grain look of iverson.inc's Hike page,
            his pick (Dec 10): grain added at retina size so it stays fine on a laptop, softened, then a 35% deep blue layer
            (.intro__photo::after). Phones get the 1080/1600 copies (sizes asks for half the screen height there, which is
-           still sharp at 3x and keeps the download small); laptops get 1600, retina laptops 2880. -->
+           still sharp at 3x and keeps the download small); laptops, retina too, get 1600: he found the 2880 copy's
+           grain too sharp on his retina laptop and picked the smoother look of the 1600 one (the mock-up's). -->
       <div class="intro__photo" aria-hidden="true">
         <img
           src={url('/intro/garden-blue-1600.webp')}
-          srcset={`${url('/intro/garden-blue-1080.webp')} 1080w, ${url('/intro/garden-blue-1600.webp')} 1600w, ${url('/intro/garden-blue-2880.webp')} 2880w`}
+          srcset={`${url('/intro/garden-blue-1080.webp')} 1080w, ${url('/intro/garden-blue-1600.webp')} 1600w`}
           sizes="(max-aspect-ratio: 3/4) 50vh, 100vw"
-          width="2880"
-          height="3840"
+          width="1600"
+          height="2133"
           alt=""
           fetchpriority="high"
           decoding="async"
