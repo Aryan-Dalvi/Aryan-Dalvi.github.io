@@ -6,7 +6,6 @@ date: 2026-12-05
 org: "Personal"
 # TODO (Aryan): spark: what about your desk setup made you want this?
 stack: ["Python", "JavaScript", "iPhone"]
-cover: ../../assets/covers/tabletop.png
 # Listed under "In the works" until it is finished (Aryan, 2026-12-09). Delete this line to give it
 # its full chapter and page again.
 comingSoon: true
