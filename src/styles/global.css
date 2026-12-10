@@ -20,91 +20,75 @@
   font-display: swap;
 }
 
-/* ---------- Colours: dark by default, light on the switch (components/ThemeSwitch.astro) ----------
-   The two inks of the site: dark mode is the light mode's two colours swapped. Everything that follows
-   the page's colour uses the tokens below. A few things keep their own colours in both modes, at the
-   foot of this file: the media frames, the page-change panel, the "view project" pill.
-   The tokens are registered so a change of theme fades over half a second instead of snapping. */
-@property --bg {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #17191a;
-}
-@property --ink {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #fbfbf9;
-}
-@property --muted {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #94989d;
-}
-@property --line {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: rgb(251 251 249 / 0.14);
-}
-@property --soft {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: rgb(251 251 249 / 0.08);
-}
-@property --soft-hover {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: rgb(251 251 249 / 0.14);
-}
-@property --lift {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: rgb(251 251 249 / 0.3);
-}
-@property --cta-hover {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #fff;
-}
-
+/* ---------- Colours: two schemes taken from the intro (his picks, Dec 10) ----------
+   Dark, the default, is "Depth": the page starts as the intro photo's own cobalt and sinks a little with
+   every screen, down to a near-black navy at "Let's chat", with the photo's fine grain all the way.
+   Light is "Blue ink": a cool white page with every word in the menu card's blue.
+   One of the two will go, so the switch (components/ThemeSwitch.astro) is kept as plain as it gets:
+   it only flips data-theme on <html>, and the change is instant (nothing fades or re-lays out). */
 :root {
-  --charcoal: #17191a;
   --paper: #fbfbf9;
+  --menu-blue: #0240c6;
   color-scheme: dark;
-  --bg: var(--charcoal);
+  --bg: #041b62;
   --ink: var(--paper);
-  --muted: #94989d;
-  --line: rgb(251 251 249 / 0.14);
-  --soft: rgb(251 251 249 / 0.08); /* quiet fills, e.g. the back button */
-  --soft-hover: rgb(251 251 249 / 0.14);
+  --muted: #afbdee;
+  --line: rgb(251 251 249 / 0.18);
+  --soft: rgb(251 251 249 / 0.1); /* quiet fills, e.g. the back button */
+  --soft-hover: rgb(251 251 249 / 0.18);
   --cta-hover: #fff;
-  --lift: rgb(251 251 249 / 0.3); /* hover shadows: a soft glow on the dark page */
+  --lift: rgb(0 0 0 / 0.5); /* hover shadows */
+  --frame: #020a2e; /* behind clips and photos, and the letterbox round them */
+  --shade: #020a2e; /* what the back of the About wheel sinks into */
+  --veil-color: #041b62; /* a project's frame rises out of this as it grows */
+  --veil-k: 1;
+  --cta-bg: var(--paper); /* "view project", the back button's arrow */
+  --cta-ink: #04155a;
+  --pill-bg: var(--paper); /* the "view project" pill by the pointer, the About captions */
+  --pill-ink: #04155a;
+  --index: #afbdee; /* "01/ ... /04" */
+  --mark: #9dbbff; /* small marks: the "coming soon" dot, the line under "chat" */
+  --panel: #041b62; /* the page-change panel */
+  --panel-ink: var(--paper);
+  --section-rule: transparent; /* the line above About and Let's chat */
+  /* The dive: each part of the page starts where the one before it stopped. */
+  --grain: url('/textures/grain.png');
+  --dive-works: linear-gradient(#052e97, #06277f 39%, #041b62 79%, #031449);
+  --dive-about: linear-gradient(#031449, #020c2f);
+  --dive-contact: linear-gradient(#020c2f, #020822);
+  --dive-case: linear-gradient(#052e97, #06277f 45%, #031449);
   --font: 'Alte Haas Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: var(--paper);
-  --ink: var(--charcoal);
-  --muted: #6a6e73;
-  --line: rgb(23 25 26 / 0.14);
-  --soft: rgb(23 25 26 / 0.06);
-  --soft-hover: rgb(23 25 26 / 0.1);
-  --cta-hover: #000;
-  --lift: rgb(23 25 26 / 0.35);
-}
-
-/* Only while the switch is flipping (scripts/theme.ts), so nothing fades on a page load. */
-:root.theme-fading {
-  transition:
-    --bg 0.5s ease,
-    --ink 0.5s ease,
-    --muted 0.5s ease,
-    --line 0.5s ease,
-    --soft 0.5s ease,
-    --soft-hover 0.5s ease,
-    --cta-hover 0.5s ease,
-    --lift 0.5s ease;
+  --bg: #f7f8fc;
+  --ink: var(--menu-blue);
+  --muted: #4a68c4;
+  --line: rgb(2 64 198 / 0.18);
+  --soft: rgb(2 64 198 / 0.07);
+  --soft-hover: rgb(2 64 198 / 0.12);
+  --cta-hover: #0235a6;
+  --lift: rgb(2 64 198 / 0.3);
+  --frame: #0b1a4a;
+  --shade: #f7f8fc; /* the back of the wheel fades into the page */
+  --veil-color: #0b1a4a; /* on a light page the frame rises out of a dark veil, so the picture brightens */
+  --veil-k: 0.6;
+  --cta-bg: var(--menu-blue);
+  --cta-ink: #fff;
+  --pill-bg: var(--menu-blue);
+  --pill-ink: #fff;
+  --index: var(--menu-blue);
+  --mark: var(--menu-blue);
+  --panel: var(--menu-blue);
+  --panel-ink: #fff;
+  --section-rule: var(--line);
+  --grain: none;
+  --dive-works: none;
+  --dive-about: none;
+  --dive-contact: none;
+  --dive-case: none;
 }
 
 *,
@@ -136,6 +120,37 @@ a {
 
 a:hover {
   text-decoration-color: currentColor;
+}
+
+::selection {
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+}
+
+/* The page's grounds: the dive in dark (gradient + grain), the plain page colour in light. */
+.works,
+.about,
+.contact,
+.case {
+  background-color: var(--bg);
+  background-size: 160px 160px, 100% 100%;
+  background-blend-mode: soft-light, normal;
+}
+
+.works {
+  background-image: var(--grain), var(--dive-works);
+}
+
+.about {
+  background-image: var(--grain), var(--dive-about);
+}
+
+.contact {
+  background-image: var(--grain), var(--dive-contact);
+}
+
+.case {
+  background-image: var(--grain), var(--dive-case);
 }
 
 :focus-visible {
@@ -285,6 +300,24 @@ a:hover {
   opacity: 1;
 }
 
+/* Dark: the photo's last few lines melt into the page's first colour, so there is no edge between the
+   intro and Projects. Over the photo, under the words and the heat map. */
+.intro::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: 22vh;
+  background: linear-gradient(rgb(5 46 151 / 0), #052e97 92%);
+  pointer-events: none;
+}
+
+:root[data-theme='light'] .intro::after {
+  content: none;
+}
+
 /* the calmer 35% layer of deep blue, so the small lines stay readable over the white uniforms */
 .intro__photo::after {
   content: '';
@@ -306,10 +339,7 @@ a:hover {
 
 /* The light/dark switch sits on the photo on the home page, so it is white there in both themes. */
 body:has(.intro) .theme-switch {
-  --ink: var(--paper);
-  --bg: #0b2a86;
-  --muted: rgb(251 251 249 / 0.7);
-  --line: rgb(251 251 249 / 0.35);
+  color: var(--paper);
 }
 
 /* ---------- The name, in cut-out object letters ---------- */
@@ -410,7 +440,6 @@ body:has(.intro) .theme-switch {
 
 .works {
   padding: clamp(72px, 9vw, 128px) 0 clamp(32px, 5vw, 80px);
-  border-top: 1px solid var(--line);
 }
 
 .works__title {
@@ -468,7 +497,7 @@ body:has(.intro) .theme-switch {
   aspect-ratio: 16 / 10;
   border-radius: 10px;
   overflow: hidden;
-  background: #0d0f10;
+  background: var(--frame);
 }
 
 .chapter--light .chapter__frame {
@@ -542,7 +571,7 @@ body:has(.intro) .theme-switch {
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--index);
   font-variant-numeric: tabular-nums;
 }
 
@@ -605,8 +634,8 @@ body:has(.intro) .theme-switch {
   gap: 8px;
   padding: 10px 16px 10px 18px;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
   font-size: 15px;
   text-decoration: none;
   white-space: nowrap;
@@ -687,13 +716,14 @@ body:has(.intro) .theme-switch {
     cursor: none;
   }
 
-  /* The veil: the page's own colour, so the frame comes up out of the page and brightens as it grows. */
+  /* The veil: the frame comes up out of it and brightens as it grows (the page's deep blue in dark,
+     a navy at 60% in light). */
   .chapter__veil {
     display: block;
     position: absolute;
     inset: 0;
-    background: var(--bg);
-    opacity: var(--veil, 0.5);
+    background: var(--veil-color);
+    opacity: calc(var(--veil, 0.5) * var(--veil-k));
     pointer-events: none;
   }
 
@@ -782,8 +812,8 @@ body:has(.intro) .theme-switch {
 
 
 /* ---------- Page change (scripts/page-transition.ts) ---------- */
-/* The panel is charcoal with the name in paper in both modes (in dark mode it is the page's own colour,
-   as on iverson.inc, so the sweep never flashes light). */
+/* The panel is the page's deep blue with the name in paper in dark (as on iverson.inc, so the sweep never
+   flashes light), and the menu blue with the name in white in light. */
 
 .page-tx {
   position: fixed;
@@ -791,7 +821,7 @@ body:has(.intro) .theme-switch {
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--charcoal);
+  background: var(--panel);
   clip-path: inset(100% 0% 0% 0%);
   pointer-events: none;
 }
@@ -802,7 +832,7 @@ html.tx-arriving::after {
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--paper);
+  color: var(--panel-ink);
 }
 
 .page-tx__name {
@@ -820,7 +850,7 @@ html.tx-arriving::after {
 html.tx-arriving::before {
   content: '';
   inset: 0;
-  background: var(--charcoal);
+  background: var(--panel);
 }
 
 html.tx-arriving::after {
@@ -908,8 +938,8 @@ html.tx-arriving::after {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
   transition: transform 0.4s var(--ease-out);
 }
 
@@ -967,7 +997,7 @@ html.tx-arriving::after {
   height: auto;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #0d0f10;
+  background: var(--frame);
 }
 
 .case-media--light {
@@ -1292,8 +1322,7 @@ html.tx-arriving::after {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
-  opacity: 0.7;
+  background: var(--mark);
 }
 
 /* Wider screens: name, idea and tag on one line, across the page like the chapter details. */
@@ -1324,7 +1353,7 @@ html.tx-arriving::after {
   align-content: center;
   justify-items: center;
   padding: 96px 24px 96px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--section-rule);
   text-align: center;
 }
 
@@ -1356,7 +1385,7 @@ html.tx-arriving::after {
   right: 0.02em;
   bottom: -0.02em;
   height: 2px;
-  background: currentColor;
+  background: var(--mark);
   transition: transform 0.6s var(--ease-out);
 }
 
@@ -1489,119 +1518,44 @@ html.tx-arriving::after {
   margin-left: calc(clamp(48px, 6.6vw, 104px) * 0.1);
 }
 
-/* ---------- Kept the same in both modes ---------- */
-/* "view project" by the pointer: a light pill, so it reads over the clips (most are dark). Also covers
-   the screen-fixed pill (.cursor-pill__label) the smooth-follow change brings in. */
+/* ---------- "view project" by the pointer ---------- */
+/* Paper with deep blue words in dark, the menu blue with white words in light: it reads over every clip.
+   Also covers the screen-fixed pill (.cursor-pill__label) the smooth-follow change brings in. */
 .chapter__pill,
 .cursor-pill__label {
-  background: var(--paper);
-  color: var(--charcoal);
+  background: var(--pill-bg);
+  color: var(--pill-ink);
 }
 
 /* ---------- Light / dark switch (components/ThemeSwitch.astro) ---------- */
-/* Top right of the first screen (on phones, just under the menu bar that spans the top); it scrolls
-   away with the page so it never sits over a clip. */
+/* A stopgap until one scheme goes: one word, top right of the first screen (on phones, just under the
+   menu bar), naming what a click turns on. It scrolls away with the page. */
 .theme-switch {
   position: absolute;
-  top: calc(var(--menu-bottom, 0px) + 16px);
-  right: clamp(14px, 2vw, 32px);
+  top: calc(var(--menu-bottom, 0px) + 10px);
+  right: clamp(8px, 2vw, 26px);
   z-index: 11;
-  display: grid;
-  place-items: center;
-  padding: 6px;
+  padding: 12px;
   border: 0;
-  border-radius: 999px;
   background: none;
   color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.75;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
-.theme-switch__track {
-  position: relative;
-  display: block;
-  width: 48px;
-  height: 26px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  transition: border-color 0.2s;
-}
-
-.theme-switch:hover .theme-switch__track {
-  border-color: var(--muted);
-}
-
-/* The faint icon at the far end says what a click turns on. */
-.theme-switch__far {
-  position: absolute;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  margin-top: -6px;
-  color: var(--muted);
-}
-
-.theme-switch__far--sun {
-  left: 6px;
-}
-
-.theme-switch__far--moon {
-  right: 6px;
-}
-
-.theme-switch__knob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
-  transform: translateX(22px);
-  transition: transform 0.45s var(--ease-out);
-}
-
-.theme-switch__knob svg {
-  grid-area: 1 / 1;
-  width: 12px;
-  height: 12px;
-  transition:
-    opacity 0.3s linear,
-    transform 0.45s var(--ease-out);
-}
-
-/* Dark (the default): knob on the right, showing the moon. */
-.theme-switch__knob .theme-switch__sun {
-  opacity: 0;
-  transform: rotate(-90deg) scale(0.6);
-}
-
-:root[data-theme='light'] .theme-switch__knob {
-  transform: none;
-}
-
-:root[data-theme='light'] .theme-switch__knob .theme-switch__sun {
+.theme-switch:hover {
   opacity: 1;
-  transform: none;
 }
 
-:root[data-theme='light'] .theme-switch__knob .theme-switch__moon {
-  opacity: 0;
-  transform: rotate(90deg) scale(0.6);
+.theme-switch::after {
+  content: 'light';
 }
 
-.theme-switch:focus-visible {
-  outline-offset: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-switch__knob,
-  .theme-switch__knob svg {
-    transition: none;
-  }
+:root[data-theme='light'] .theme-switch::after {
+  content: 'dark';
 }
 
 /* ---------- Side menu (components/SiteMenu.astro, scripts/menu.ts) ---------- */
@@ -1814,7 +1768,7 @@ html.tx-arriving::after {
 .about {
   position: relative;
   padding: clamp(72px, 9vw, 128px) 0 clamp(24px, 3vw, 48px);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--section-rule);
   overflow-x: clip;
 }
 
@@ -1861,7 +1815,7 @@ html.tx-arriving::after {
   padding: 0;
   border: 0;
   border-radius: 2px;
-  background: #0d0f10;
+  background: var(--frame);
   opacity: 0;
   cursor: pointer;
   will-change: transform, opacity;
@@ -1889,7 +1843,7 @@ html.tx-arriving::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: #0b0c0d;
+  background: var(--shade);
   opacity: 0;
   pointer-events: none;
 }
@@ -1902,8 +1856,8 @@ html.tx-arriving::after {
   z-index: 3;
   padding: 5px 11px 4px;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--pill-bg);
+  color: var(--pill-ink);
   font-size: 13px;
   line-height: 1.2;
   white-space: nowrap;
