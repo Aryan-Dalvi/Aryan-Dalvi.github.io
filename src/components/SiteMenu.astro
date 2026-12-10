@@ -7,6 +7,10 @@
  * Behaviour: scripts/menu.ts. Look: "Side menu" in global.css.
  *
  * On the home page the links scroll to the sections; on other pages they go home first (page change).
+ *
+ * Phones: the card stretches across the top as a bar, as on iverson.inc's phone site, but the strip
+ * it sits in (.menu-band) is the page's own colour and covers whatever scrolls up, so the page only
+ * ever moves in the space below the bar. The page starts below the strip (global.css).
  */
 import { url } from '../lib/url';
 import { site } from '../data/site';
@@ -27,6 +31,7 @@ const initials = site.name
   .join('');
 const year = new Date().getFullYear();
 ---
+<div class="menu-band" aria-hidden="true"></div>
 <div class="menu" style={`--rows:${items.length}`} data-menu data-current={home ? '' : 'projects'}>
   <div class="menu__bg" data-menu-bg aria-hidden="true"><span class="menu__edge" data-menu-edge></span></div>
   <div class="menu__bar" data-menu-bar>
