@@ -127,25 +127,40 @@ a:hover {
   color: var(--cta-ink);
 }
 
-/* The page's grounds: the dive in dark (gradient + grain), the plain page colour in light. */
+/* The page's grounds: the dive in dark (gradient + grain), the plain page colour in light.
+   Each is drawn on a layer of its own at the very back (z-index -2), so the faint heat bubble that follows
+   the cursor down the page (.heat-trail, scripts/heat-trail.ts, z-index -1) sits on the ground and under
+   everything else: words, frames, photos and buttons are all painted over it. */
 .works,
 .about,
 .contact,
 .case {
+  position: relative;
+}
+
+.works::before,
+.about::before,
+.contact::before,
+.case::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
   background-color: var(--bg);
   background-size: 160px 160px, 100% 100%;
   background-blend-mode: soft-light, normal;
+  pointer-events: none;
 }
 
-.works {
+.works::before {
   background-image: var(--grain), var(--dive-works);
 }
 
-.about {
+.about::before {
   background-image: var(--grain), var(--dive-about);
 }
 
-.contact {
+.contact::before {
   background-image: var(--grain), var(--dive-contact);
 }
 
@@ -153,7 +168,27 @@ a:hover {
    leaked out below, where the plain page colour showed as a lighter band under the dark dive. */
 .case {
   display: flow-root;
+}
+
+.case::before {
   background-image: var(--grain), var(--dive-case);
+}
+
+/* The heat bubble past the intro: fixed to the screen, between the grounds and everything on them.
+   The intro is drawn over it, so there only the intro's own heat map shows. */
+.heat-trail {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Dark: lit onto the deep blue (screen) rather than laid over it, so the faint orange core reads as a warm
+   glow instead of turning brown. */
+:root:not([data-theme='light']) .heat-trail {
+  mix-blend-mode: screen;
 }
 
 :focus-visible {
