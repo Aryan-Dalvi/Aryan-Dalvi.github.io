@@ -10,7 +10,7 @@ const year = new Date().getFullYear();
 ---
 <Layout>
   <main>
-    <section class="intro" aria-label="Introduction">
+    <section class="intro" aria-label="Introduction" data-heat-intro>
       <!-- His photo of a hedge garden in fog (sunflower-dress statue) in the blue grain look of iverson.inc's Hike page,
            his pick (Dec 10): grain added at retina size so it stays fine on a laptop, softened, then a 35% deep blue layer
            (.intro__photo::after). Phones get the 1080/1600 copies (sizes asks for half the screen height there, which is
@@ -29,9 +29,10 @@ const year = new Date().getFullYear();
         />
       </div>
       <noscript><style>.intro__photo img { opacity: 1; }</style></noscript>
-      <!-- The name melts into a heat map under the cursor (scripts/heat-name.ts, after Bencho's heat-word block). -->
-      <h1 class="intro__name" data-heat-name>{site.name}</h1>
-      <div class="intro__lines boil">
+      <!-- The whole intro is a heat map under the cursor: the photo's bright parts light up and these words melt
+           (scripts/heat-intro.ts, after Bencho's heat-word block). data-heat-text marks the words it draws. -->
+      <h1 class="intro__name" data-heat-text>{site.name}</h1>
+      <div class="intro__lines boil" data-heat-text>
         <p><strong>software developer</strong>, athlete, explorer</p>
         <p>building ai-native solutions</p>
         <p>currently studying computer science</p>
@@ -79,8 +80,8 @@ const year = new Date().getFullYear();
   <script>
     import { initEnvelopes } from '../scripts/envelopes';
     import { initChapters } from '../scripts/chapters';
-    import { initHeatName } from '../scripts/heat-name';
-    initHeatName();
+    import { initHeatIntro } from '../scripts/heat-intro';
+    initHeatIntro();
     initChapters();
     initEnvelopes();
   </script>

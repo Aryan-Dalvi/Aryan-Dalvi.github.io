@@ -1,4 +1,4 @@
-The heat map on the intro name (src/scripts/heat-name.ts) is ported from Bencho's "Heat map" block:
+The heat map over the intro (src/scripts/heat-intro.ts) is ported from Bencho's "Heat map" block:
 https://bencho.dev/blocks/heat-word  ·  https://github.com/cabralorenzo/bencho/tree/main/blocks/heat-word
 
 MIT License
