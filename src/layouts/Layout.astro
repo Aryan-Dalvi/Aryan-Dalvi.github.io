@@ -21,7 +21,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <!-- Dark by default; a saved "light" is put on <html> by the script below before the first paint. -->
-    <meta name="theme-color" content="#17191a" />
+    <meta name="theme-color" content="#052e97" />
     <meta name="color-scheme" content="dark" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
@@ -33,7 +33,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <!-- Before the first paint: the saved light/dark choice (scripts/theme.ts), and, when arriving
+    <!-- Before the first paint: the saved light/dark choice (components/ThemeSwitch.astro), and, when arriving
          through the page transition, keep the screen covered until the panel lifts
          (scripts/page-transition.ts). The CSS lets go on its own after 2 s if the script never runs. -->
     <script is:inline>
@@ -41,7 +41,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         var light = localStorage.getItem('theme') === 'light';
         document.documentElement.dataset.theme = light ? 'light' : 'dark';
         if (light) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fbfbf9');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f7f8fc');
           document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'light');
         }
       } catch (e) {}
@@ -58,9 +58,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <script>
       import { initSmoothScroll } from '../scripts/smooth-scroll';
       import { initPageTransition } from '../scripts/page-transition';
-      import { initThemeSwitch } from '../scripts/theme';
       import { initMenu } from '../scripts/menu';
-      initThemeSwitch();
       initSmoothScroll();
       initMenu();
       initPageTransition();
