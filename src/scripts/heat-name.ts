@@ -143,8 +143,8 @@ export function initHeatName(): void {
     pad: 0, // CSS px of canvas round the h1 box, for the glow
     w: 0, // canvas size in device px
     h: 0,
-    field: new Uint8Array(0), // the blurred name, one byte per pixel
-    crisp: new Uint8Array(0), // the sharp name's coverage, one byte per pixel
+    field: new Uint8Array(0) as Uint8Array, // the blurred name, one byte per pixel
+    crisp: new Uint8Array(0) as Uint8Array, // the sharp name's coverage, one byte per pixel
     out: null as ImageData | null,
     // pointer, in canvas device px: eased (px, py) toward the target (tx, ty)
     px: 0,
