@@ -11,7 +11,24 @@ const year = new Date().getFullYear();
 <Layout>
   <main>
     <section class="intro" aria-label="Introduction">
-      <h1 class="intro__name">{site.name}</h1>
+      <!-- His own photo (a baseball game, Raffles #40's leaping catch) in the blue grain look of iverson.inc's
+           Hike page, the "soft calmer" version he picked: softened, then a 35% deep blue layer (.intro__photo::after). -->
+      <div class="intro__photo" aria-hidden="true">
+        <img
+          src={url('/intro/baseball-blue-2178.webp')}
+          srcset={`${url('/intro/baseball-blue-1280.webp')} 1280w, ${url('/intro/baseball-blue-2178.webp')} 2178w`}
+          sizes="100vw"
+          width="2178"
+          height="1443"
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+          onload="this.classList.add('is-in')"
+        />
+      </div>
+      <noscript><style>.intro__photo img { opacity: 1; }</style></noscript>
+      <!-- The name melts into a heat map under the cursor (scripts/heat-name.ts, after Bencho's heat-word block). -->
+      <h1 class="intro__name" data-heat-name>{site.name}</h1>
       <div class="intro__lines boil">
         <p><strong>software developer</strong>, athlete, explorer</p>
         <p>building ai-native solutions</p>
@@ -60,6 +77,8 @@ const year = new Date().getFullYear();
   <script>
     import { initEnvelopes } from '../scripts/envelopes';
     import { initChapters } from '../scripts/chapters';
+    import { initHeatName } from '../scripts/heat-name';
+    initHeatName();
     initChapters();
     initEnvelopes();
   </script>
