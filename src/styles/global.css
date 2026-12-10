@@ -252,6 +252,64 @@ a:hover {
   position: absolute;
 }
 
+/* The photo behind the intro: his baseball shot in iverson's blue grain (the "soft calmer" version).
+   Until it arrives the intro is already its average blue, so it fades in rather than popping over
+   the dark page. The words on it are paper white in both themes, as on the mock-up he picked. */
+.intro {
+  --ink: var(--paper);
+  --muted: rgb(251 251 249 / 0.7);
+  --line: rgb(251 251 249 / 0.3);
+  color: var(--ink);
+  background: #0f39a4;
+  overflow: hidden;
+}
+
+.intro > .intro__photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.intro__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.intro__photo img.is-in {
+  opacity: 1;
+}
+
+/* the calmer 35% layer of deep blue, so the small lines stay readable over the white uniforms */
+.intro__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(2 30 120 / 0.35);
+}
+
+/* The heat map (scripts/heat-name.ts) draws the name on a canvas over the h1; the h1's own letters
+   stay in the page for screen readers, search and copying, only made see-through once it has drawn. */
+.intro__name.is-heat {
+  color: transparent;
+}
+
+.heat-name {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* The light/dark switch sits on the photo on the home page, so it is white there in both themes. */
+body:has(.intro) .theme-switch {
+  --ink: var(--paper);
+  --bg: #0b2a86;
+  --muted: rgb(251 251 249 / 0.7);
+  --line: rgb(251 251 249 / 0.35);
+}
+
 /* ---------- The name, in cut-out object letters ---------- */
 
 .ransom {
