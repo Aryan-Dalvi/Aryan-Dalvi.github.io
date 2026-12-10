@@ -147,9 +147,8 @@ a:hover {
 
 .intro {
   position: relative;
-  /* a full screen, less the strip the phone menu bar sits in */
-  min-height: calc(100vh - var(--topbar, 0px));
-  min-height: calc(100svh - var(--topbar, 0px));
+  min-height: 100vh;
+  min-height: 100svh;
   display: grid;
   place-content: center;
   justify-items: center;
@@ -873,13 +872,11 @@ html.tx-arriving::after {
 
 .case-hero {
   position: sticky;
-  /* under the phone menu's strip, where the page's visible part starts */
-  top: calc(var(--topbar, 0px) + var(--case-stick, 0px));
+  top: var(--case-stick, 0px);
   display: grid;
   align-content: end;
   gap: 40px;
-  /* on phones the page already starts below the menu's strip, so the back button stays where it was */
-  padding: calc(120px - var(--topbar, 0px)) 20px 28px;
+  padding: 120px 20px 28px;
 }
 
 .case-hero__main {
@@ -1502,11 +1499,11 @@ html.tx-arriving::after {
 }
 
 /* ---------- Light / dark switch (components/ThemeSwitch.astro) ---------- */
-/* Top right of the first screen (below the menu's strip on phones); it scrolls away with the page
-   so it never sits over a clip. */
+/* Top right of the first screen (on phones, just under the menu bar that spans the top); it scrolls
+   away with the page so it never sits over a clip. */
 .theme-switch {
   position: absolute;
-  top: calc(var(--topbar, 0px) + 16px);
+  top: calc(var(--menu-bottom, 0px) + 16px);
   right: clamp(14px, 2vw, 32px);
   z-index: 11;
   display: grid;
@@ -1788,44 +1785,16 @@ html.tx-arriving::after {
   outline-offset: -2px;
 }
 
-/* The strip behind the bar on phones (below). */
-.menu-band {
-  display: none;
-}
-
-/* Phones: a bar across the top, after iverson.inc's phone menu, starting folded. Unlike theirs, the
-   page never scrolls through it: the bar sits in a strip of the page's own colour that stays over
-   everything that scrolls, and the page starts below the strip (--topbar, also used by the intro,
-   the light/dark switch, the project page's first screen and in-page links). The opened card still
-   unrolls down over the page. */
+/* Phones: a bar across the top, after iverson.inc's phone menu, starting folded; the page scrolls
+   behind it, as on theirs. The opened card unrolls down over the page. */
 @media (max-width: 767px) {
   :root {
-    --menu-inset: 12px; /* above and below the bar */
-    --topbar: calc(var(--menu-inset) * 2 + 43px); /* 43px: the bar, --menu-bar */
-  }
-
-  html {
-    scroll-padding-top: var(--topbar);
-  }
-
-  body {
-    padding-top: var(--topbar);
-  }
-
-  .menu-band {
-    display: block;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 39; /* over everything that scrolls (the most is 20), just under the menu (40) */
-    height: var(--topbar);
-    background: var(--bg);
+    --menu-bottom: calc(12px + 43px); /* top + the bar (--menu-bar): where the bar ends */
   }
 
   /* the page's own side margin, so the bar lines up with the text under it */
   .menu {
-    top: var(--menu-inset);
+    top: 12px;
     left: 20px;
     right: 20px;
     width: auto;
@@ -1833,17 +1802,8 @@ html.tx-arriving::after {
 }
 
 @media (scripting: none) {
-  .menu,
-  .menu-band {
+  .menu {
     display: none;
-  }
-
-  body {
-    padding-top: 0;
-  }
-
-  :root {
-    --topbar: 0px;
   }
 }
 

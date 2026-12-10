@@ -13,7 +13,7 @@
  *   by up to 12 px on a bell curve around it. Once you're moving from row to row, a fast glide widens
  *   the curve so the rows it passes swell out too, like a wave. Leaving the list sends the dot back.
  *
- * Phones (under 768 px): the card is a bar across the top (in its own strip, global.css), starts
+ * Phones (under 768 px): the card is a bar across the top (the page scrolls behind it), starts
  * closed and closes when you scroll.
  * Reduced motion: everything jumps straight to its end state.
  */
