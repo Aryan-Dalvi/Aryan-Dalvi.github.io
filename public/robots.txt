@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://aryan-dalvi.github.io/sitemap-index.xml

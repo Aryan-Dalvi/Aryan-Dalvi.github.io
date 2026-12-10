@@ -56,6 +56,10 @@ const EPS = 0.004;
 const SCENE_COOL = 0.6;
 const TEXT_COOL = 0.38;
 const KNOCK = 0.75;
+/* Wider than this (CSS px), the heat is worked out on a smaller canvas that the browser stretches to fill
+   the intro: the cost grows with the screen, and at 2560 px wide it fell to ~20 fps (his ask: lighter on
+   very large screens). Laptops up to 1600 px wide are drawn 1:1, exactly as before. */
+const MAX_W = 1600;
 
 type Box = [number, number, number, number];
 const grow = (a: Box | null, b: Box): Box =>
@@ -104,6 +108,7 @@ export function initHeatIntro(): void {
     w: 0,
     h: 0,
     scale: 1,
+    q: 1, // canvas px per CSS px
     scene: new Uint8Array(0) as Uint8Array,
     text: new Uint8Array(0) as Uint8Array,
     out: null as ImageData | null,
@@ -140,8 +145,10 @@ export function initHeatIntro(): void {
   const build = async () => {
     const my = ++gen;
     const r = intro.getBoundingClientRect();
-    const w = Math.max(1, Math.round(r.width));
-    const h = Math.max(1, Math.round(r.height));
+    const q = r.width > MAX_W ? MAX_W / r.width : 1;
+    s.q = q;
+    const w = Math.max(1, Math.round(r.width * q));
+    const h = Math.max(1, Math.round(r.height * q));
     s.w = w;
     s.h = h;
     canvas.width = w;
@@ -183,7 +190,7 @@ export function initHeatIntro(): void {
       let n: Node | null;
       while ((n = walker.nextNode())) {
         const st = getComputedStyle(n.parentElement!);
-        const size = parseFloat(st.fontSize);
+        const size = parseFloat(st.fontSize) * q;
         const font = `${st.fontWeight} ${size}px ${st.fontFamily}`;
         m.font = font;
         const asc = m.measureText('H').fontBoundingBoxAscent;
@@ -194,7 +201,7 @@ export function initHeatIntro(): void {
           range.setStart(n, i);
           range.setEnd(n, i + 1);
           const b = range.getBoundingClientRect();
-          glyphs.push({ ch: up ? t[i].toUpperCase() : t[i], x: b.left - r.left, y: b.top - r.top + asc, font, blur: Math.max(3, size * 0.13) });
+          glyphs.push({ ch: up ? t[i].toUpperCase() : t[i], x: (b.left - r.left) * q, y: (b.top - r.top) * q + asc, font, blur: Math.max(3 * q, size * 0.13) });
         }
       }
     }
@@ -364,8 +371,8 @@ export function initHeatIntro(): void {
     if (!s.ready) return;
     const r = intro.getBoundingClientRect();
     const inside = cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
-    const tx = cx - r.left;
-    const ty = cy - r.top;
+    const tx = (cx - r.left) * s.q;
+    const ty = (cy - r.top) * s.q;
     if (inside && !s.inside) {
       s.px = tx;
       s.py = ty;
