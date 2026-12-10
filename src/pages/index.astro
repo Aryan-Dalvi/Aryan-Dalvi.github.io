@@ -11,15 +11,17 @@ const year = new Date().getFullYear();
 <Layout>
   <main>
     <section class="intro" aria-label="Introduction">
-      <!-- His own photo (a baseball game, Raffles #40's leaping catch) in the blue grain look of iverson.inc's
-           Hike page, the "soft calmer" version he picked: softened, then a 35% deep blue layer (.intro__photo::after). -->
+      <!-- His photo of a hedge garden in fog (sunflower-dress statue) in the blue grain look of iverson.inc's Hike page,
+           his pick (Dec 10): grain added at retina size so it stays fine on a laptop, softened, then a 35% deep blue layer
+           (.intro__photo::after). Phones get the 1080/1600 copies (sizes asks for half the screen height there, which is
+           still sharp at 3x and keeps the download small); laptops get 1600, retina laptops 2880. -->
       <div class="intro__photo" aria-hidden="true">
         <img
-          src={url('/intro/baseball-blue-2178.webp')}
-          srcset={`${url('/intro/baseball-blue-1280.webp')} 1280w, ${url('/intro/baseball-blue-2178.webp')} 2178w`}
-          sizes="100vw"
-          width="2178"
-          height="1443"
+          src={url('/intro/garden-blue-1600.webp')}
+          srcset={`${url('/intro/garden-blue-1080.webp')} 1080w, ${url('/intro/garden-blue-1600.webp')} 1600w, ${url('/intro/garden-blue-2880.webp')} 2880w`}
+          sizes="(max-aspect-ratio: 3/4) 50vh, 100vw"
+          width="2880"
+          height="3840"
           alt=""
           fetchpriority="high"
           decoding="async"
