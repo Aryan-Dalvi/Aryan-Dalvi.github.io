@@ -76,7 +76,8 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     el.className = 'wheel__tile';
     el.setAttribute('aria-label', ph.caption ? `Open photo: ${ph.caption}` : `Open photo ${p + 1} of ${photos.length}`);
     el.dataset.i = String(i);
-    el.innerHTML = `<img class="wheel__img" alt="" decoding="async" draggable="false">
+    // Lazy: the ring is far down the page, so its photos no longer compete with the first screen's.
+    el.innerHTML = `<img class="wheel__img" alt="" loading="lazy" decoding="async" draggable="false">
       <span class="wheel__shade"></span>`;
     const img = el.querySelector('img')!;
     img.src = ph.tile;
@@ -85,6 +86,13 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     tiles.push({ el, img, shade: el.querySelector('.wheel__shade')!, p, a0: 0, w: 0, h: 0, lift: 0, push: 0, press: -1, z: 0 });
   });
   ring.appendChild(frag);
+  // Lazy at first, so the first screen loads on its own; once the page has settled they are fetched
+  // anyway, so a jump straight here from the menu finds them ready.
+  const fetchTiles = () => tiles.forEach((t) => (t.img.loading = 'eager'));
+  const whenIdle = () =>
+    'requestIdleCallback' in window ? requestIdleCallback(fetchTiles, { timeout: 3000 }) : setTimeout(fetchTiles, 1500);
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
 
   // The caption of the photo in front: one flat pill over the ring (inside the 3D ring a neighbouring
   // photo could hide it), placed from where that photo was drawn last frame.
@@ -144,6 +152,8 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
 
   // ---------- Pointer: hover, drag to spin, click to open ----------
   let drag: null | { id: number; x0: number; y0: number; a: number; moved: boolean; tile: Tile | null; t: number; v: number } = null;
+  let pressed: Tile | null = null; // the photo the last press began on
+  let spun = false; // the last press turned into a spin, so its click opens nothing
   const angleAt = (x: number, y: number) => Math.atan2(y - cy, x - cx);
 
   stage.addEventListener('pointermove', (e) => {
@@ -175,10 +185,13 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     }
   });
   stage.addEventListener('pointerdown', (e) => {
+    pressed = null;
+    spun = false;
     if (e.button !== 0 || (e.target as HTMLElement).closest('a')) return;
     const tileEl = (e.target as HTMLElement).closest<HTMLButtonElement>('.wheel__tile');
     const tile = tileEl ? tiles[Number(tileEl.dataset.i)] : null;
     if (tile) tile.press = 0;
+    pressed = tile;
     drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, a: angleAt(e.clientX, e.clientY), moved: false, tile, t: performance.now(), v: 0 };
   });
   const endDrag = (e: PointerEvent) => {
@@ -187,12 +200,22 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
     drag = null;
     root.classList.remove('is-dragging');
     if (d.moved) {
+      spun = true;
       throwV = clamp(d.v, -TAU * 1.2, TAU * 1.2) - BASE_SPEED * 0.5;
       if (d.tile) d.tile.press = -1;
-    } else if (d.tile && e.type === 'pointerup') {
-      openViewer(d.tile.p, d.tile);
     }
   };
+  // A photo opens on the click, not on pointerup: on touch screens the click that follows a tap
+  // would otherwise land on the viewer pointerup had just opened, and close it again at once.
+  stage.addEventListener('click', (e) => {
+    const target = (e.target as HTMLElement).closest<HTMLButtonElement>('.wheel__tile');
+    // The press's own photo, even if the turning ring slid another one under the pointer meanwhile.
+    const t = pressed ?? (target ? tiles[Number(target.dataset.i)] : null);
+    const wasSpin = spun;
+    pressed = null;
+    spun = false;
+    if (t && !wasSpin) openViewer(t.p, t);
+  });
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
   stage.addEventListener('pointerleave', () => {
@@ -272,11 +295,22 @@ export function initAboutWheel(root: HTMLElement, photos: WheelPhoto[]) {
   // Nothing behind the open photo scrolls.
   viewer.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
   viewer.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+  const SCROLL_KEYS = ['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'];
   window.addEventListener('keydown', (e) => {
     if (open < 0) return;
     if (e.key === 'Escape') closeViewer();
     if (e.key === 'ArrowRight') step(1);
     if (e.key === 'ArrowLeft') step(-1);
+    // The page behind stays put: no scrolling by keys (Space still presses a focused button).
+    if (SCROLL_KEYS.includes(e.key) || (e.key === ' ' && !(e.target as HTMLElement).closest?.('button'))) e.preventDefault();
+    // Tab goes round the viewer's own buttons instead of wandering off into the page.
+    if (e.key === 'Tab') {
+      const btns = [...viewer.querySelectorAll<HTMLElement>('button')];
+      const i = btns.indexOf(document.activeElement as HTMLElement);
+      const next = btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length];
+      e.preventDefault();
+      next?.focus({ preventScroll: true });
+    }
   });
 
   const drawViewer = (t: number) => {

@@ -1115,6 +1115,7 @@ html.tx-arriving::after {
   border: 0;
   border-radius: 999px;
   background: rgb(23 25 26 / 0.5);
+  -webkit-backdrop-filter: blur(10px); /* Safari before 18 */
   backdrop-filter: blur(10px);
   color: #fff;
   font: inherit;
@@ -1885,6 +1886,26 @@ html.tx-arriving::after {
   }
 }
 
+/* With scripts off, the laptop chapters would keep their names and details hidden and their frames at
+   0.55 (the script is what brings them in), so show everything as it ends up. */
+@media (scripting: none) and (min-width: 1080px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .chapter__char,
+  .chapter__details > *,
+  .chapter__rule {
+    opacity: 1;
+    transform: none;
+  }
+
+  .chapter__frame {
+    transform: none;
+    cursor: pointer;
+  }
+
+  .chapter__veil {
+    opacity: 0;
+  }
+}
+
 /* ---------- About me (MOCK-UP: components/About.astro, scripts/about-wheel.ts) ---------- */
 /* A ring of photos turning slowly in 3D, after iverson.inc/work/hike, with a few lines in its hollow.
    All its motion is drawn by the script each frame; nothing here transitions. */
@@ -1951,13 +1972,16 @@ html.tx-arriving::after {
   outline-offset: 3px;
 }
 
+/* The photo and its shade repeat the tile's 2px corner instead of inheriting it: `inherit` here made the
+   browser restyle every tile on every frame of the turn (about 0.4 s of work per second while the
+   ring was on screen). Change the three together. */
 .wheel__img {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
+  border-radius: 2px;
   object-fit: cover;
   pointer-events: none;
 }
@@ -1966,7 +1990,7 @@ html.tx-arriving::after {
 .wheel__shade {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  border-radius: 2px;
   background: var(--shade);
   opacity: 0;
   pointer-events: none;

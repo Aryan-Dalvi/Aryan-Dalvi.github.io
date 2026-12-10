@@ -82,8 +82,13 @@ const year = new Date().getFullYear();
     import { initEnvelopes } from '../scripts/envelopes';
     import { initChapters } from '../scripts/chapters';
     import { initHeatIntro } from '../scripts/heat-intro';
-    initHeatIntro();
-    initChapters();
-    initEnvelopes();
+    // Each on its own, so one that fails can't stop the others.
+    for (const init of [initHeatIntro, initChapters, initEnvelopes]) {
+      try {
+        init();
+      } catch (err) {
+        console.error(err);
+      }
+    }
   </script>
 </Layout>

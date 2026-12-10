@@ -60,10 +60,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       import { initPageTransition } from '../scripts/page-transition';
       import { initMenu } from '../scripts/menu';
       import { initHeatTrail } from '../scripts/heat-trail';
-      initSmoothScroll();
-      initHeatTrail();
-      initMenu();
-      initPageTransition();
+      // Each on its own, so one that fails (in an older browser, say) can't stop the menu or the page change.
+      for (const init of [initSmoothScroll, initHeatTrail, initMenu, initPageTransition]) {
+        try {
+          init();
+        } catch (err) {
+          console.error(err);
+        }
+      }
     </script>
   </body>
 </html>
