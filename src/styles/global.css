@@ -164,6 +164,12 @@ a:hover {
   background-image: var(--grain), var(--dive-contact);
 }
 
+/* flow-root keeps the last chapter's bottom margin inside the page's ground. Without it the margin
+   leaked out below, where the plain page colour showed as a lighter band under the dark dive. */
+.case {
+  display: flow-root;
+}
+
 .case::before {
   background-image: var(--grain), var(--dive-case);
 }
@@ -474,11 +480,58 @@ body:has(.intro) .theme-switch {
   padding: clamp(72px, 9vw, 128px) 0 clamp(32px, 5vw, 80px);
 }
 
+/* "Projects", big, and a short line under it (after orchestrated.nl's "Selected work"). Left-aligned:
+   20px in on phones, and on laptops at column 4 of the 16-column grid, where the project pages start
+   their titles too (clear of the menu card). */
+.works__head {
+  margin: 0 0 clamp(56px, 7vw, 104px);
+  padding: 0 20px;
+}
+
 .works__title {
-  margin: 0 0 clamp(40px, 5vw, 72px);
-  font-size: clamp(22px, 1.9vw, 28px);
+  margin: 0;
+  font-size: clamp(56px, 7vw, 112px);
   font-weight: 700;
-  text-align: center;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.works__lede {
+  max-width: 26em;
+  margin: clamp(16px, 1.6vw, 24px) 0 0;
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* The entrance: both rise and fade in once, the line a beat after the word. */
+.works__head.is-waiting .works__title,
+.works__head.is-waiting .works__lede {
+  opacity: 0;
+  transform: translateY(0.5em);
+}
+
+.works__head.is-waiting .works__title {
+  transform: translateY(0.35em);
+}
+
+.works__head.is-in .works__title,
+.works__head.is-in .works__lede {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s linear,
+    transform 1.2s var(--ease-out);
+}
+
+.works__head.is-in .works__lede {
+  transition-delay: 0.15s;
+}
+
+@media (min-width: 1080px) {
+  .works__head {
+    padding-left: calc(20px + (100vw - 40px) * 3 / 16);
+  }
 }
 
 .works__list {
@@ -1194,8 +1247,44 @@ html.tx-arriving::after {
   color: var(--ink);
 }
 
+/* "Next up": a hairline across the page and a label on it, between the story and the next project. */
+.case-next__cue {
+  margin: clamp(80px, 12vh, 140px) 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+.case-next__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-top: 20px;
+  font-size: clamp(15px, 1.2vw, 18px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.case-next__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mark);
+}
+
+.case-next__label svg {
+  color: var(--muted);
+}
+
 .case-next {
-  padding-top: 24px;
+  padding-top: 48px;
+}
+
+/* Laptops: the next chapter's name already sits in the middle of its own 75vh, so no extra gap. */
+@media (min-width: 1080px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .case-next {
+    padding-top: 0;
+  }
 }
 
 @media (min-width: 1080px) {
@@ -1395,11 +1484,14 @@ html.tx-arriving::after {
   font-weight: 700;
 }
 
-/* "Let's chat": a step up from the body size. The envelope and "chat" sit under one underline; on hover
-   that line slides away to the right while a fresh one draws in from the left, and the envelope tilts. */
+/* "Let's chat!": big, always wider than the github / linkedin / resume line under it. The envelope and
+   "chat" sit under one underline; on hover that line slides away to the right while a fresh one draws
+   in from the left, and the envelope tilts. */
 .contact h2.chat {
-  margin-bottom: 22px;
-  font-size: clamp(22px, 1.9vw, 28px);
+  margin-bottom: clamp(24px, 2.6vw, 40px);
+  font-size: clamp(52px, 7.5vw, 120px);
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .chat__link {
@@ -1416,7 +1508,7 @@ html.tx-arriving::after {
   left: 0.02em;
   right: 0.02em;
   bottom: -0.02em;
-  height: 2px;
+  height: max(2px, 0.04em);
   background: var(--mark);
   transition: transform 0.6s var(--ease-out);
 }

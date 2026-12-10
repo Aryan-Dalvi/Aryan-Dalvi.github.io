@@ -66,9 +66,9 @@ const year = new Date().getFullYear();
       <h2 id="contact-title" class="chat">
         Let’s <a class="chat__link" href={site.email ? `mailto:${site.email}` : '#contact'} data-envelopes
           ><span class="chat__envelope" aria-hidden="true"
-            ><svg viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"
+            ><svg viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"
               ><rect x="2" y="2" width="44" height="30" rx="2"></rect><path d="M3 3l21 16L45 3"></path></svg
-          ></span>chat</a>
+          ></span>chat</a>!
       </h2>
       <ul class="contact__links">
         {site.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener me">{s.label.toLowerCase()}</a></li>)}
