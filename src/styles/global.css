@@ -20,12 +20,9 @@
   font-display: swap;
 }
 
-/* ---------- Colours: two schemes taken from the intro (his picks, Dec 10) ----------
-   Dark, the default, is "Depth": the page starts as the intro photo's own cobalt and sinks a little with
-   every screen, down to a near-black navy at "Let's chat", with the photo's fine grain all the way.
-   Light is "Blue ink": a cool white page with every word in the menu card's blue.
-   One of the two will go, so the switch (components/ThemeSwitch.astro) is kept as plain as it gets:
-   it only flips data-theme on <html>, and the change is instant (nothing fades or re-lays out). */
+/* ---------- Colours: "Depth", taken from the intro ----------
+   The page starts as the intro photo's own cobalt and sinks a little with every screen, down to a
+   near-black navy at "Let's chat", with the photo's fine grain all the way. */
 :root {
   --paper: #fbfbf9;
   --menu-blue: #0240c6;
@@ -59,36 +56,6 @@
   --dive-case: linear-gradient(#052e97, #06277f 45%, #031449);
   --font: 'Alte Haas Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f7f8fc;
-  --ink: var(--menu-blue);
-  --muted: #4a68c4;
-  --line: rgb(2 64 198 / 0.18);
-  --soft: rgb(2 64 198 / 0.07);
-  --soft-hover: rgb(2 64 198 / 0.12);
-  --cta-hover: #0235a6;
-  --lift: rgb(2 64 198 / 0.3);
-  --frame: #0b1a4a;
-  --shade: #f7f8fc; /* the back of the wheel fades into the page */
-  --veil-color: #0b1a4a; /* on a light page the frame rises out of a dark veil, so the picture brightens */
-  --veil-k: 0.6;
-  --cta-bg: var(--menu-blue);
-  --cta-ink: #fff;
-  --pill-bg: var(--menu-blue);
-  --pill-ink: #fff;
-  --index: var(--menu-blue);
-  --mark: var(--menu-blue);
-  --panel: var(--menu-blue);
-  --panel-ink: #fff;
-  --section-rule: var(--line);
-  --grain: none;
-  --dive-works: none;
-  --dive-about: none;
-  --dive-contact: none;
-  --dive-case: none;
 }
 
 *,
@@ -185,9 +152,9 @@ a:hover {
   pointer-events: none;
 }
 
-/* Dark: lit onto the deep blue (screen) rather than laid over it, so the faint orange core reads as a warm
+/* Lit onto the deep blue (screen) rather than laid over it, so the faint orange core reads as a warm
    glow instead of turning brown. */
-:root:not([data-theme='light']) .heat-trail {
+.heat-trail {
   mix-blend-mode: screen;
 }
 
@@ -307,7 +274,7 @@ a:hover {
 
 /* The photo behind the intro: his foggy garden in iverson's blue grain (soft, 35% blue layer).
    Until it arrives the intro is already its average blue, so it fades in rather than popping over
-   the dark page. The words on it are paper white in both themes, as on the mock-up he picked. */
+   the dark page. The words on it are paper white, as on the mock-up he picked. */
 .intro {
   --ink: var(--paper);
   --muted: rgb(251 251 249 / 0.7);
@@ -352,10 +319,6 @@ a:hover {
   pointer-events: none;
 }
 
-:root[data-theme='light'] .intro::after {
-  content: none;
-}
-
 /* the calmer 35% layer of deep blue, so the small lines stay readable over the white uniforms */
 .intro__photo::after {
   content: '';
@@ -373,11 +336,6 @@ a:hover {
   width: 100%;
   height: 100%;
   pointer-events: none;
-}
-
-/* The light/dark switch sits on the photo on the home page, so it is white there in both themes. */
-body:has(.intro) .theme-switch {
-  color: var(--paper);
 }
 
 /* ---------- Projects ---------- */
@@ -1563,37 +1521,6 @@ html.tx-arriving::after {
 .cursor-pill__label {
   background: var(--pill-bg);
   color: var(--pill-ink);
-}
-
-/* ---------- Light / dark switch (components/ThemeSwitch.astro) ---------- */
-/* A stopgap until one scheme goes: one word, top right of the first screen (on phones, just under the
-   menu bar), naming what a click turns on. It scrolls away with the page. */
-.theme-switch {
-  position: absolute;
-  top: calc(var(--menu-bottom, 0px) + 10px);
-  right: clamp(8px, 2vw, 26px);
-  z-index: 11;
-  padding: 12px;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  line-height: 1;
-  opacity: 0.75;
-  cursor: pointer;
-}
-
-.theme-switch:hover {
-  opacity: 1;
-}
-
-.theme-switch::after {
-  content: 'light';
-}
-
-:root[data-theme='light'] .theme-switch::after {
-  content: 'dark';
 }
 
 /* ---------- Side menu (components/SiteMenu.astro, scripts/menu.ts) ---------- */

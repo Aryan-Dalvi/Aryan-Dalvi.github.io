@@ -94,7 +94,7 @@ export function initEnvelopes(): () => void {
     ctx!.scale(pop * sx, pop * sy);
 
     // The paper stays the same in both modes; on the dark page its shadow has to be deeper to show.
-    ctx!.shadowColor = document.documentElement.dataset.theme === 'light' ? 'rgba(23, 25, 26, 0.22)' : 'rgba(0, 0, 0, 0.55)';
+    ctx!.shadowColor = 'rgba(0, 0, 0, 0.55)';
     ctx!.shadowBlur = 10;
     ctx!.shadowOffsetY = 4;
     const g = ctx!.createLinearGradient(0, -H / 2, 0, H / 2);

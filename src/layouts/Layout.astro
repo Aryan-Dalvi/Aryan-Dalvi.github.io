@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import { url } from '../lib/url';
 import { site } from '../data/site';
-import ThemeSwitch from '../components/ThemeSwitch.astro';
 import SiteMenu from '../components/SiteMenu.astro';
 
 interface Props {
@@ -33,18 +32,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <!-- Before the first paint: the saved light/dark choice (components/ThemeSwitch.astro), and, when arriving
-         through the page transition, keep the screen covered until the panel lifts
+    <!-- Before the first paint: when arriving through the page transition, keep the screen covered until the panel lifts
          (scripts/page-transition.ts). The CSS lets go on its own after 2 s if the script never runs. -->
     <script is:inline>
-      try {
-        var light = localStorage.getItem('theme') === 'light';
-        document.documentElement.dataset.theme = light ? 'light' : 'dark';
-        if (light) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f7f8fc');
-          document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'light');
-        }
-      } catch (e) {}
       try {
         if (sessionStorage.getItem('page-tx') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
           document.documentElement.classList.add('tx-arriving');
@@ -52,7 +42,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </script>
   </head>
   <body>
-    <ThemeSwitch />
     <SiteMenu />
     <slot />
     <script>

@@ -24,9 +24,9 @@ const EPS = 0.004;
 const FIELD = 235; // as hot as the fog on the intro, so the bubble is the one he sees there
 const COOL = 0.6; // the intro's SCENE_COOL: the core cools to orange, the rim stays blue
 
-/** How strong the bubble is just under the intro, and the rest of the way down (0-1, per theme). */
-const NEAR = { dark: 0.8, light: 0.6 };
-const FAR = { dark: 0.38, light: 0.24 };
+/** How strong the bubble is just under the intro, and the rest of the way down (0-1). */
+const NEAR = 0.8;
+const FAR = 0.38;
 /** How far below the intro the cursor goes before the bubble is fully dull, in screen heights. */
 const LEAVE = 0.6;
 /** How far under the intro's bottom edge the bubble fades in, in screen heights. */
@@ -153,9 +153,8 @@ export function initHeatTrail(): void {
     const y0 = Math.min(a ? a[1] : gh, p ? p[1] : gh);
     const x1 = Math.max(a ? a[2] : 0, p ? p[2] : 0);
     const y1 = Math.max(a ? a[3] : 0, p ? p[3] : 0);
-    const light = root.dataset.theme === 'light';
-    const near = light ? NEAR.light : NEAR.dark;
-    const far = light ? FAR.light : FAR.dark;
+    const near = NEAR;
+    const far = FAR;
     // how far the cursor has come down from the intro sets how strong the whole bubble is
     const level = near + (far - near) * smooth((s.py - s.introBottom) / (LEAVE * h));
     const d = out.data;
@@ -239,8 +238,6 @@ export function initHeatTrail(): void {
   });
   // the page scrolls under a still cursor (Lenis included): the intro's edge moves, so the strength does
   window.addEventListener('scroll', aim, { passive: true });
-  // the light/dark switch changes the strength
-  new MutationObserver(aim).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('resize', () => {
     size();
     aim();
