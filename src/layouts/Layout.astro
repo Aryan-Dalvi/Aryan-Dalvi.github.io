@@ -59,7 +59,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       import { initSmoothScroll } from '../scripts/smooth-scroll';
       import { initPageTransition } from '../scripts/page-transition';
       import { initMenu } from '../scripts/menu';
+      import { initHeatTrail } from '../scripts/heat-trail';
       initSmoothScroll();
+      initHeatTrail();
       initMenu();
       initPageTransition();
     </script>
