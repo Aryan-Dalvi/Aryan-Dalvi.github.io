@@ -1499,10 +1499,11 @@ html.tx-arriving::after {
 }
 
 /* ---------- Light / dark switch (components/ThemeSwitch.astro) ---------- */
-/* Top right of the first screen; it scrolls away with the page so it never sits over a clip. */
+/* Top right of the first screen (on phones, just under the menu bar that spans the top); it scrolls
+   away with the page so it never sits over a clip. */
 .theme-switch {
   position: absolute;
-  top: 16px;
+  top: calc(var(--menu-bottom, 0px) + 16px);
   right: clamp(14px, 2vw, 32px);
   z-index: 11;
   display: grid;
@@ -1784,11 +1785,19 @@ html.tx-arriving::after {
   outline-offset: -2px;
 }
 
-/* Phones: the top left corner, starting folded. */
+/* Phones: a bar across the top, after iverson.inc's phone menu, starting folded; the page scrolls
+   behind it, as on theirs. The opened card unrolls down over the page. */
 @media (max-width: 767px) {
+  :root {
+    --menu-bottom: calc(12px + 43px); /* top + the bar (--menu-bar): where the bar ends */
+  }
+
+  /* the page's own side margin, so the bar lines up with the text under it */
   .menu {
     top: 12px;
-    left: 12px;
+    left: 20px;
+    right: 20px;
+    width: auto;
   }
 }
 
