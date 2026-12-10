@@ -293,14 +293,14 @@ a:hover {
   background: rgb(2 30 120 / 0.35);
 }
 
-/* The heat map (scripts/heat-name.ts) draws the name on a canvas over the h1; the h1's own letters
-   stay in the page for screen readers, search and copying, only made see-through once it has drawn. */
-.intro__name.is-heat {
-  color: transparent;
-}
-
-.heat-name {
+/* The heat map over the whole intro (scripts/heat-intro.ts): a canvas over the photo and the words, empty
+   until the cursor comes, so at rest the real photo and text show exactly as they are. */
+.intro > .intro-heat {
   position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
