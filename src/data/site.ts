@@ -17,23 +17,6 @@ export const site = {
   contact: {
     line: 'Got a problem that should be a tool, not a spreadsheet? Let’s talk.',
   },
-  /**
-   * Background music, on by default with a Mute button. Set to null to remove both.
-   * Put the file in public/audio/ and fill in the credit the licence asks for.
-   */
-  music: {
-    src: '/audio/octacosa.mp3',
-    title: 'Relaxing Lofi – Octacosa',
-    artist: 'Sascha Ende',
-    license: 'CC BY 4.0',
-    href: 'https://ende.app/en/song/13667-relaxing-lofi-octacosa',
-  } as null | {
-    src: string;
-    title: string;
-    artist: string;
-    license: string; // CC BY 4.0 needs this credit, which the footer shows
-    href: string;
-  },
   social: [
     { label: 'GitHub', href: 'https://github.com/Aryan-Dalvi' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/aryan-dalvi' },

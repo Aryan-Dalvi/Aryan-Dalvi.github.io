@@ -27,7 +27,7 @@ const list = photos.map((p) => ({
     </div>
   </div>
 
-  <div class="viewer" data-viewer data-lenis-prevent hidden>
+  <div class="viewer" data-viewer data-lenis-prevent role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
     <div class="viewer__backdrop" data-viewer-backdrop></div>
     <img class="viewer__img" data-viewer-img alt="" />
     <div class="viewer__meta" data-viewer-chrome>

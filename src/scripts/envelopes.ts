@@ -104,7 +104,8 @@ export function initEnvelopes(): () => void {
     g.addColorStop(1, `rgb(${bottom}, ${bottom - 2}, ${bottom - 8})`);
     ctx!.fillStyle = g;
     ctx!.beginPath();
-    ctx!.roundRect(-W / 2, -H / 2, W, H, 2.5);
+    if (typeof ctx!.roundRect === 'function') ctx!.roundRect(-W / 2, -H / 2, W, H, 2.5);
+    else ctx!.rect(-W / 2, -H / 2, W, H); // Safari before 16, Firefox before 112
     ctx!.fill();
     ctx!.shadowColor = 'transparent';
 

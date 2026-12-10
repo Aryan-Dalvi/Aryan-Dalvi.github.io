@@ -68,7 +68,9 @@ function reveal(): void {
 export function initPageTransition(): void {
   const html = document.documentElement;
   if (html.classList.contains('tx-arriving')) {
-    sessionStorage.removeItem(KEY);
+    try {
+      sessionStorage.removeItem(KEY);
+    } catch {}
     if (REDUCED.matches) {
       html.classList.remove('tx-arriving');
       window.dispatchEvent(new Event('page:reveal'));
@@ -81,6 +83,7 @@ export function initPageTransition(): void {
     requestAnimationFrame(() => window.dispatchEvent(new Event('page:reveal')));
   }
 
+  let leaving = false; // the panel is already on its way up: further clicks wait for the new page
   document.addEventListener('click', (e) => {
     const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[data-tx-link]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -90,8 +93,18 @@ export function initPageTransition(): void {
     // A link to a spot on this same page just scrolls.
     if (to.pathname === location.pathname && to.hash) return;
     if (REDUCED.matches) return;
+    if (leaving) {
+      e.preventDefault();
+      return;
+    }
+    // Where storage is blocked (some private modes and privacy settings) the link just opens as usual.
+    try {
+      sessionStorage.setItem(KEY, '1');
+    } catch {
+      return;
+    }
     e.preventDefault();
-    sessionStorage.setItem(KEY, '1');
+    leaving = true;
     cover().then(() => {
       location.href = to.href;
     });
@@ -100,6 +113,7 @@ export function initPageTransition(): void {
   // Coming back with the browser's back button can restore the page with the panel still up.
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) {
+      leaving = false;
       document.querySelector('.page-tx')?.remove();
       html.classList.remove('tx-arriving');
     }

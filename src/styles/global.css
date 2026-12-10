@@ -1,6 +1,6 @@
 /*
- * A fresh start (Dec 2026): one quiet screen with the name in cut-out object letters, ransom-note
- * style, a few plain lines under it, and an arrow that points down to the ways to get in touch.
+ * A fresh start (Dec 2026): one quiet screen with the name and a few plain lines under it, and an
+ * arrow that points down to the projects.
  */
 
 /* Jake Kee's typeface, Alte Haas Grotesk by Yann Le Coroller (freeware; licence beside the files).
@@ -378,89 +378,6 @@ a:hover {
 /* The light/dark switch sits on the photo on the home page, so it is white there in both themes. */
 body:has(.intro) .theme-switch {
   color: var(--paper);
-}
-
-/* ---------- The name, in cut-out object letters ---------- */
-
-.ransom {
-  margin: 0;
-  font-size: clamp(54px, 7.2vw, 108px);
-  font-weight: 400;
-  line-height: 1;
-}
-
-.ransom__button {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.06em 0.4em;
-  padding: 0.06em 0.12em;
-  border: 0;
-  border-radius: 0.12em;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.ransom__word {
-  display: flex;
-  gap: 0.02em;
-}
-
-.ransom__slot {
-  display: grid;
-  place-items: center;
-  width: var(--w);
-  height: calc(var(--letter-h) + 0.06em);
-  perspective: 4em;
-}
-
-.ransom__img {
-  display: block;
-  width: auto;
-  height: var(--letter-h);
-  max-width: none;
-  filter: drop-shadow(0 0.025em 0.03em rgb(23 25 26 / 0.22));
-  transform: translateY(var(--dy)) rotate(var(--rot));
-  transition: transform 0.3s var(--ease-out);
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-/* A hint that the name can be clicked: the letters lift and lean a little further. */
-@media (hover: hover) {
-  .ransom__button:hover .ransom__img {
-    transform: translateY(calc(var(--dy) - 0.04em)) rotate(calc(var(--rot) * 1.6));
-  }
-}
-
-.ransom__button:active .ransom__img {
-  transform: translateY(var(--dy)) rotate(var(--rot)) scale(0.96);
-}
-
-.ransom__slot.is-flipping .ransom__img {
-  animation: flip 0.36s ease-in-out;
-}
-
-@keyframes flip {
-  0% {
-    transform: translateY(var(--dy)) rotate(var(--rot)) rotateY(0);
-  }
-  50% {
-    transform: translateY(var(--dy)) rotate(var(--rot)) rotateY(90deg);
-  }
-  100% {
-    transform: translateY(var(--dy)) rotate(var(--rot)) rotateY(0);
-  }
-}
-
-/* Phones: each word on its own line, as big as fits. */
-@media (max-width: 640px) {
-  .ransom {
-    font-size: min(15vw, 84px);
-  }
 }
 
 /* ---------- Projects ---------- */
@@ -1115,6 +1032,7 @@ html.tx-arriving::after {
   border: 0;
   border-radius: 999px;
   background: rgb(23 25 26 / 0.5);
+  -webkit-backdrop-filter: blur(10px); /* Safari before 18 */
   backdrop-filter: blur(10px);
   color: #fff;
   font: inherit;
@@ -1592,12 +1510,8 @@ html.tx-arriving::after {
     scroll-behavior: auto;
   }
   .intro__down,
-  .boil,
-  .ransom__slot.is-flipping .ransom__img {
+  .boil {
     animation: none;
-  }
-  .ransom__img {
-    transition: none;
   }
 }
 
@@ -1885,6 +1799,26 @@ html.tx-arriving::after {
   }
 }
 
+/* With scripts off, the laptop chapters would keep their names and details hidden and their frames at
+   0.55 (the script is what brings them in), so show everything as it ends up. */
+@media (scripting: none) and (min-width: 1080px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .chapter__char,
+  .chapter__details > *,
+  .chapter__rule {
+    opacity: 1;
+    transform: none;
+  }
+
+  .chapter__frame {
+    transform: none;
+    cursor: pointer;
+  }
+
+  .chapter__veil {
+    opacity: 0;
+  }
+}
+
 /* ---------- About me (MOCK-UP: components/About.astro, scripts/about-wheel.ts) ---------- */
 /* A ring of photos turning slowly in 3D, after iverson.inc/work/hike, with a few lines in its hollow.
    All its motion is drawn by the script each frame; nothing here transitions. */
@@ -1951,13 +1885,16 @@ html.tx-arriving::after {
   outline-offset: 3px;
 }
 
+/* The photo and its shade repeat the tile's 2px corner instead of inheriting it: `inherit` here made the
+   browser restyle every tile on every frame of the turn (about 0.4 s of work per second while the
+   ring was on screen). Change the three together. */
 .wheel__img {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
+  border-radius: 2px;
   object-fit: cover;
   pointer-events: none;
 }
@@ -1966,7 +1903,7 @@ html.tx-arriving::after {
 .wheel__shade {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  border-radius: 2px;
   background: var(--shade);
   opacity: 0;
   pointer-events: none;

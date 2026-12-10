@@ -8,7 +8,7 @@
  * right. Last, a "Next up" break and the next project as a full-screen chapter, like on the home page.
  */
 import type { CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Chapter from '../../components/Chapter.astro';
 import AppStoreBadge from '../../components/AppStoreBadge.astro';
@@ -31,6 +31,8 @@ const { project: p, next } = Astro.props;
 const d = p.data;
 // the details page can use a sharper 16:9 cut; otherwise the card clip
 const heroVideo = d.heroVideo ?? d.video;
+// The still shown until the clip's first frame: a 1600 px WebP rather than the full-size original.
+const poster = heroVideo && d.cover ? await getImage({ src: d.cover, width: Math.min(1600, d.cover.width), format: 'webp' }) : undefined;
 const year = d.date.getFullYear();
 // The write-up, minus the line about a private repository (the page already shows the links it has).
 const paragraphs = (p.body ?? '')
@@ -82,7 +84,7 @@ const words = d.title.split(' ');
       <figure class:list={['case-media', { 'case-media--contain': d.mediaFit === 'contain', 'case-media--light': d.lightCover }]} data-case-media>
         {heroVideo ? (
           <>
-            <video src={url(heroVideo)} autoplay muted loop playsinline preload="auto" poster={d.cover?.src} aria-label={`${d.title} demo`}></video>
+            <video src={url(heroVideo)} autoplay muted loop playsinline preload="auto" poster={poster?.src} aria-label={`${d.title} demo`}></video>
             <button class="watch" type="button" data-watch aria-haspopup="dialog">
               <svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M0 0v12l10-6z" fill="currentColor"></path></svg>
               Watch
@@ -169,9 +171,12 @@ const words = d.title.split(' ');
     // Watch: the clip large, with sound and controls.
     const box = document.querySelector<HTMLDialogElement>('[data-lightbox]');
     const big = box?.querySelector('video');
+    // The same clip loops behind the lightbox; it rests while the large one plays (one video decoding, not two).
+    const hero = document.querySelector<HTMLVideoElement>('[data-case-media] video');
     document.querySelector('[data-watch]')?.addEventListener('click', () => {
       if (!box || !big) return;
       box.showModal();
+      hero?.pause();
       big.currentTime = 0;
       big.play().catch(() => {});
     });
@@ -183,6 +188,9 @@ const words = d.title.split(' ');
     box?.addEventListener('click', (e) => {
       if (e.target === box) close();
     });
-    box?.addEventListener('close', () => big?.pause());
+    box?.addEventListener('close', () => {
+      big?.pause();
+      hero?.play().catch(() => {});
+    });
   </script>
 </Layout>

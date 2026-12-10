@@ -1,5 +1,5 @@
 import { defineCollection, reference } from 'astro:content';
-import { glob, file } from 'astro/loaders';
+import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /**
@@ -61,28 +61,4 @@ const projects = defineCollection({
     }),
 });
 
-/** Personal interests. Files starting with "_" are ignored, so _example.md stays a template. */
-const interests = defineCollection({
-  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/interests' }),
-  schema: z.object({
-    title: z.string(),
-    blurb: z.string(),
-    chapter: reference('chapters').optional(),
-    order: z.number().default(100),
-  }),
-});
-
-/** Photo captions. The images themselves live in src/assets/photos/<album>/. */
-const photos = defineCollection({
-  loader: file('./src/data/photos.json'),
-  schema: z.object({
-    id: z.string(), // file path relative to src/assets/photos, e.g. "hiking/rinjani.jpg"
-    caption: z.string().optional(),
-    /** What the photo shows, for screen readers. Falls back to the caption. */
-    alt: z.string().optional(),
-    album: z.string().optional(),
-    date: z.coerce.date().optional(),
-  }),
-});
-
-export const collections = { chapters, projects, interests, photos };
+export const collections = { chapters, projects };
