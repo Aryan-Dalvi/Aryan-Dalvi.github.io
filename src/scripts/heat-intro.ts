@@ -92,6 +92,31 @@ type Box = [number, number, number, number];
 const grow = (a: Box | null, b: Box): Box =>
   a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b;
 
+/** One box-blur pass of radius r over a w x h float image, rows then columns (running sums, edges clamped). */
+function boxBlur(a: Float32Array, w: number, h: number, r: number): void {
+  const line = new Float32Array(Math.max(w, h));
+  const n = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    const o = y * w;
+    let sum = a[o] * (r + 1);
+    for (let x = 1; x <= r; x++) sum += a[o + Math.min(w - 1, x)];
+    for (let x = 0; x < w; x++) {
+      line[x] = sum / n;
+      sum += a[o + Math.min(w - 1, x + r + 1)] - a[o + Math.max(0, x - r)];
+    }
+    a.set(line.subarray(0, w), o);
+  }
+  for (let x = 0; x < w; x++) {
+    let sum = a[x] * (r + 1);
+    for (let y = 1; y <= r; y++) sum += a[Math.min(h - 1, y) * w + x];
+    for (let y = 0; y < h; y++) {
+      line[y] = sum / n;
+      sum += a[Math.min(h - 1, y + r + 1) * w + x] - a[Math.max(0, y - r) * w + x];
+    }
+    for (let y = 0; y < h; y++) a[y * w + x] = line[y];
+  }
+}
+
 export function initHeatIntro(): void {
   const intro = document.querySelector<HTMLElement>('[data-heat-intro]');
   const img = intro?.querySelector<HTMLImageElement>('.intro__photo img');
@@ -139,7 +164,12 @@ export function initHeatIntro(): void {
     return x.getImageData(0, 0, w, h).data;
   };
 
-  const build = () => {
+  /* Built in three slices with a pause between them (photo, words, merge), so a big screen never gets one
+     long freeze while the page loads; a newer build (after a resize) cancels an older one. */
+  let gen = 0;
+  const pause = () => new Promise<void>((res) => setTimeout(res, 0));
+  const build = async () => {
+    const my = ++gen;
     const r = intro.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width));
     const h = Math.max(1, Math.round(r.height));
@@ -149,8 +179,10 @@ export function initHeatIntro(): void {
     canvas.height = h;
     s.scale = Math.min(w, h * 1.6) / 1440;
 
-    /* the photo as the page shows it (object-fit: cover, object-position from CSS), softened by drawing it
-       small and scaling it back up (no ctx.filter, which not every Safari has) */
+    /* the photo as the page shows it (object-fit: cover, object-position from CSS), then its brightness
+       blurred like the mock-up's 6px blur (three box passes, done here because ctx.filter isn't in every
+       Safari). The blur matters: the photo's grain must not reach the heat, or the palette's yellow-to-cyan
+       band turns it into green speckle across the fog. */
     const iw = img.naturalWidth;
     const ih = img.naturalHeight;
     const k = Math.max(w / iw, h / ih);
@@ -159,16 +191,19 @@ export function initHeatIntro(): void {
     const dh = ih * k;
     const dx = (w - dw) * (isNaN(ox) ? 0.5 : ox);
     const dy = (h - dh) * (isNaN(oy) ? 0.5 : oy);
-    const small = document.createElement('canvas');
-    small.width = Math.ceil(w / 4);
-    small.height = Math.ceil(h / 4);
-    const sg = small.getContext('2d')!;
-    sg.imageSmoothingQuality = 'high';
-    sg.drawImage(img, dx / 4, dy / 4, dw / 4, dh / 4);
-    const ph = field(w, h, (x) => {
+    // at half size: the field is blurred anyway, and it is four times less work
+    const hw = Math.ceil(w / 2);
+    const hh = Math.ceil(h / 2);
+    const ph = field(hw, hh, (x) => {
       x.imageSmoothingQuality = 'high';
-      x.drawImage(small, 0, 0, w, h);
+      x.drawImage(img, dx / 2, dy / 2, dw / 2, dh / 2);
     });
+    const lum = new Float32Array(hw * hh);
+    for (let j = 0, i = 0; j < lum.length; j++, i += 4) lum[j] = 0.2126 * ph[i] + 0.7152 * ph[i + 1] + 0.0722 * ph[i + 2];
+    const blurR = Math.max(1, Math.round(3 * Math.max(1, s.scale))); // 6 px at full size
+    for (let pass = 0; pass < 3; pass++) boxBlur(lum, hw, hh, blurR);
+    await pause();
+    if (my !== gen) return;
 
     /* every word, blurred (the block's shadow trick), each letter where the browser laid it out */
     const glyphs: { ch: string; x: number; y: number; font: string; blur: number }[] = [];
@@ -207,12 +242,17 @@ export function initHeatIntro(): void {
         }
     });
 
+    await pause();
+    if (my !== gen) return;
+
     const scene = new Uint8Array(w * h);
     const text = new Uint8Array(w * h);
-    for (let j = 0, i = 0; j < scene.length; j++, i += 4) {
-      const lum = 0.2126 * ph[i] + 0.7152 * ph[i + 1] + 0.0722 * ph[i + 2];
-      scene[j] = Math.max(0, Math.min(235, (lum - 60) * 1.25));
-      text[j] = tx[i];
+    for (let y = 0, j = 0; y < h; y++) {
+      const row = (y >> 1) * hw;
+      for (let x = 0; x < w; x++, j++) {
+        scene[j] = Math.max(0, Math.min(235, (lum[row + (x >> 1)] - 60) * 1.25));
+        text[j] = tx[j * 4];
+      }
     }
     s.scene = scene;
     s.text = text;
@@ -392,11 +432,11 @@ export function initHeatIntro(): void {
     cancelAnimationFrame(pending);
     pending = requestAnimationFrame(() => {
       s.ready = false;
-      build();
+      void build();
     });
   }).observe(intro);
 
   /* the fonts and the photo first, or the first field is drawn without them */
   const photo = img.complete && img.naturalWidth ? Promise.resolve() : new Promise<void>((res) => img.addEventListener('load', () => res(), { once: true }));
-  Promise.all([document.fonts.ready, photo]).then(build);
+  Promise.all([document.fonts.ready, photo]).then(() => build());
 }
