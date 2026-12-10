@@ -11,9 +11,29 @@ const projects = await shownProjects();
 const soon = await comingSoonProjects();
 ---
 <section class="works" id="projects" aria-labelledby="projects-title">
-  <h2 id="projects-title" class="works__title">Projects</h2>
+  <!-- Laid out after the "Selected work" heading on orchestrated.nl: one big word, a short line under it.
+       Both rise in once as they come onto the screen (the script below); without it they simply show. -->
+  <header class="works__head" data-works-head>
+    <h2 id="projects-title" class="works__title">Projects</h2>
+    <p class="works__lede">A mix of recent work to showcase what I do. Click on them to get a bit of background on my projects.</p>
+  </header>
   <ol class="chapters">
     {projects.map((p, i) => <Chapter project={p} index={i + 1} total={projects.length} />)}
   </ol>
   {soon.length > 0 && <InTheWorks projects={soon} />}
 </section>
+<script>
+  const head = document.querySelector<HTMLElement>('[data-works-head]');
+  if (head && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    head.classList.add('is-waiting');
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        head.classList.add('is-in');
+        io.disconnect();
+      },
+      { rootMargin: '0px 0px -15% 0px' },
+    );
+    io.observe(head);
+  }
+</script>
