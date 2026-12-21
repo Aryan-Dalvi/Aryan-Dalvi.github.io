@@ -224,18 +224,6 @@ const covers = {
     return svg(C.panel, body + grain(91, 500));
   },
 
-  // A projected board on a dark table.
-  tabletop: () => {
-    let body = `<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
-    body += `<polygon points="260,880 1340,880 1180,220 420,220" fill="#0b0b0b" stroke="#fff" stroke-opacity="0.15" stroke-width="2"/>`;
-    const cards = [[520, 300], [520, 420], [760, 300], [760, 420], [760, 540], [1000, 300]];
-    cards.forEach(([x, y], i) => {
-      const fill = i === 4 ? C.accent : '#ffffff';
-      body += `<rect x="${x}" y="${y}" width="190" height="86" rx="10" fill="${fill}" opacity="0.5" filter="url(#g)"/><rect x="${x}" y="${y}" width="190" height="86" rx="10" fill="${fill}" opacity="${i === 4 ? 0.95 : 0.85}"/>`;
-    });
-    return svg(C.black, body + grain(101, 400, 0.1));
-  },
-
   // A squat, tracked by pose keypoints, with the injured ankle in red.
   freesio: () => {
     const p = { head: [800, 230], neck: [800, 320], hip: [760, 560], lk: [900, 660], rk: [660, 660], la: [860, 860], ra: [700, 860], ls: [880, 350], rs: [720, 350], lh: [1000, 430], rh: [600, 430] };
