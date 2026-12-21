@@ -13,6 +13,10 @@
  *
  * Narrow screens, touch and reduced motion: the CSS stacks everything and this only plays each clip
  * while it is on screen.
+ *
+ * Every clip plays from its first frame each time it comes back: once its frame has left the screen
+ * entirely, the paused clip is wound back to the start, out of sight, so nobody has to sit through the
+ * rest of a clip they scrolled past by accident.
  */
 import { initCursorPill } from './cursor-pill';
 
@@ -47,6 +51,13 @@ function play(video: HTMLVideoElement | null, on: boolean) {
   else if (!on && !video.paused) video.pause();
 }
 
+// Wind a paused clip back to its first frame. Only called once its frame is off the screen, so the
+// jump is never seen and the clip starts from the top when it next plays.
+function rewind(video: HTMLVideoElement | null) {
+  if (!video || !video.paused || video.currentTime === 0) return;
+  video.currentTime = 0;
+}
+
 export function initChapters(): void {
   const chapters: Chapter[] = [...document.querySelectorAll<HTMLElement>('[data-chapter]')].map((el) => ({
     el,
@@ -75,6 +86,7 @@ export function initChapters(): void {
       if (c.video && r.top < vh * 2.5 && r.bottom > -vh) load(c.video, true);
       if (r.top > vh * 1.2 || r.bottom < -vh * 0.6) {
         play(c.video, false);
+        rewind(c.video);
         continue;
       }
       // Where the frame's top would be unscaled (the head above it is never transformed).
@@ -96,8 +108,10 @@ export function initChapters(): void {
       if (dt < vh - 24) c.el.classList.add('is-detailed');
       else if (dt > vh) c.el.classList.remove('is-detailed');
 
-      // Play while the frame is coming up or on screen.
-      play(c.video, grow > 0.12 && ft < vh && ft + vh > 0);
+      // Play while the frame is coming up or on screen; once it is wholly off, start over next time.
+      const onScreen = ft < vh && ft + vh > 0;
+      play(c.video, grow > 0.12 && onScreen);
+      if (!onScreen) rewind(c.video);
     }
   };
   const queue = () => {
@@ -124,6 +138,7 @@ export function initChapters(): void {
         if (!c?.video || REDUCED.matches) continue;
         if (e.isIntersecting) load(c.video, false);
         play(c.video, e.intersectionRatio > 0.5);
+        if (!e.isIntersecting) rewind(c.video);
       }
     },
     { threshold: [0, 0.5, 1] },
