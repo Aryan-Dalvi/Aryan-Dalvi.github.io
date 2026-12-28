@@ -978,15 +978,21 @@ html.tx-arriving::after {
   object-fit: contain;
 }
 
-.watch {
+/* Watch, and before it the sound button where the clip has sound, in the clip's bottom-right corner. */
+.case-media__controls {
   position: absolute;
   right: 20px;
   bottom: 20px;
+  display: flex;
+  gap: 8px;
+}
+
+.watch,
+.sound {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
   height: 40px;
-  padding: 0 20px 0 16px;
   border: 0;
   border-radius: 999px;
   background: rgb(23 25 26 / 0.5);
@@ -996,11 +1002,60 @@ html.tx-arriving::after {
   font: inherit;
   font-size: 15px;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition:
+    background-color 0.2s,
+    transform 160ms var(--ease-out);
 }
 
-.watch:hover {
+.watch {
+  gap: 10px;
+  padding: 0 20px 0 16px;
+}
+
+.sound {
+  width: 40px;
+  padding: 0;
+}
+
+.watch:hover,
+.sound:hover {
   background: rgb(23 25 26 / 0.7);
+}
+
+.watch:active,
+.sound:active {
+  transform: scale(0.97);
+}
+
+/* The speaker stays; its waves and the cross swap, with a little blur to blend the two. */
+.sound__on,
+.sound__off {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    filter 200ms var(--ease-out);
+}
+
+.sound[aria-pressed='true'] .sound__off,
+.sound[aria-pressed='false'] .sound__on {
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound__on,
+  .sound__off {
+    transition: opacity 200ms ease;
+  }
+
+  .sound[aria-pressed='true'] .sound__off,
+  .sound[aria-pressed='false'] .sound__on {
+    transform: none;
+    filter: none;
+  }
 }
 
 .lightbox {

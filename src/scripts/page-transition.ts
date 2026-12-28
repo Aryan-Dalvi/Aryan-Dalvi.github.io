@@ -7,8 +7,15 @@
  * Layout.astro has a tiny inline script that marks <html> as "arriving" before the first paint, and
  * the CSS keeps the screen covered until this script takes over. Reduced motion, new tabs and
  * modified clicks go straight through.
+ *
+ * As the panel starts to cover the page, `page:leave` lets the page wind down (a project page fades
+ * its film's sound out). Every click on one of these links, with or without the panel, also notes
+ * which page it opens, so that page can tell it was opened by a click here (openedByClick).
  */
 const KEY = 'page-tx';
+const CLICK_KEY = 'tx-click';
+/** Long enough for the panel and a slow page load; a note older than this is from something else. */
+const CLICK_FRESH_MS = 15000;
 const EASE = 'cubic-bezier(0.76, 0, 0.24, 1)'; // slow start, fast middle, soft landing
 const COVER_MS = 750;
 const HOLD_MS = 120; // a beat with the name on screen before the new page shows
@@ -65,6 +72,22 @@ function reveal(): void {
   a.finished.then(() => el.remove());
 }
 
+/**
+ * True once, on the page a click on one of the site's links (data-tx-link) just opened; false on a
+ * page opened any other way (a link from elsewhere, a typed address, a reload, back and forward).
+ */
+export function openedByClick(): boolean {
+  try {
+    const note = sessionStorage.getItem(CLICK_KEY);
+    sessionStorage.removeItem(CLICK_KEY);
+    if (!note) return false;
+    const { path, at } = JSON.parse(note) as { path?: string; at?: number };
+    return path === location.pathname && typeof at === 'number' && Date.now() - at < CLICK_FRESH_MS;
+  } catch {
+    return false;
+  }
+}
+
 export function initPageTransition(): void {
   const html = document.documentElement;
   if (html.classList.contains('tx-arriving')) {
@@ -92,11 +115,14 @@ export function initPageTransition(): void {
     if (to.origin !== location.origin) return;
     // A link to a spot on this same page just scrolls.
     if (to.pathname === location.pathname && to.hash) return;
-    if (REDUCED.matches) return;
     if (leaving) {
       e.preventDefault();
       return;
     }
+    try {
+      sessionStorage.setItem(CLICK_KEY, JSON.stringify({ path: to.pathname, at: Date.now() }));
+    } catch {}
+    if (REDUCED.matches) return;
     // Where storage is blocked (some private modes and privacy settings) the link just opens as usual.
     try {
       sessionStorage.setItem(KEY, '1');
@@ -105,6 +131,7 @@ export function initPageTransition(): void {
     }
     e.preventDefault();
     leaving = true;
+    window.dispatchEvent(new Event('page:leave'));
     cover().then(() => {
       location.href = to.href;
     });
