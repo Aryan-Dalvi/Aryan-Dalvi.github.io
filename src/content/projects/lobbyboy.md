@@ -1,6 +1,6 @@
 ---
 title: "LobbyBoy"
-tagline: "An iPhone widget that turns the last film you logged on Letterboxd into moving pixel art on your Home Screen."
+tagline: "An iPhone app and widget that stars the last film you logged on Letterboxd, as moving pixel art on your Home Screen."
 chapter: 03-campus
 # First commit in the private PetBoxd repo (the app's old name): 18 Dec 2026.
 date: 2026-12-18
@@ -11,7 +11,7 @@ impact: "Logging a film is the only thing left to do: within a few hours its sce
 stack: ["SwiftUI", "WidgetKit", "Python", "Claude Code", "GitHub Actions", "TMDB API"]
 # No links: the code is in a private repo.
 cover: ../../assets/covers/lobbyboy.jpg
-# Walkthrough made from the PetBoxd repo's own art: its README iPhone mock-ups and the Drawing Kit's approved strips.
+# The 30-second launch film (v4) from the PetBoxd project. Card: 1280x720, muted. Page and Watch: the original 1920x1080 with sound.
 video: /projects/lobbyboy.mp4
 heroVideo: /projects/lobbyboy-hero.mp4
 ---
@@ -19,6 +19,6 @@ Log a film on Letterboxd, as you would anyway. LobbyBoy checks your public diary
 
 Claude makes its own pixel-art drawing inspired by the film, in code and with no image model. A second Claude, which hasn't seen it being made, compares it with seven hand-approved examples and sends it back with notes until it measures up. Claude works in a locked container with no keys and no internet, because film text and stills come from strangers.
 
-What's on screen keeps up with you. A busy week keeps them on the move, a quiet one sends them nodding off, everyone sleeps from 11 PM to 7 AM, and the light follows your time of day. Everyone who has appeared stays in a Collection in the app.
+What's on screen keeps up with you. Watch three films a week and they keep walking; stop, and they nod off. Their sun sets when yours does, and everyone sleeps from 11 PM to 7 AM. Every guest keeps a room: everyone who has appeared stays in the app's Collection.
 
-The characters belong to the studios behind their films. The pixel art is unofficial, non-commercial fan art, and LobbyBoy isn't connected with Letterboxd or any studio.
+Unofficial fan art. Characters belong to their studios. LobbyBoy isn't connected with Letterboxd or any studio.
