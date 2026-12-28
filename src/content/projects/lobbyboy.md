@@ -15,7 +15,7 @@ cover: ../../assets/covers/lobbyboy.jpg
 video: /projects/lobbyboy.mp4
 heroVideo: /projects/lobbyboy-hero.mp4
 ---
-Log a film on Letterboxd, as you would anyway. LobbyBoy checks your public diary every hour, looks the film up on TMDB and picks what to show: the film's iconic scene if it has one, otherwise the character you remember it by. Until its art is ready, the widget plays a silhouette under the words “Who's that?”.
+Log a film on Letterboxd, as you would anyway. Within a few hours LobbyBoy spots it in your public diary, looks the film up on TMDB and picks what to show: the film's iconic scene if it has one, otherwise the character you remember it by. Until its art is ready, the widget plays a silhouette under the words “Who's that?”.
 
 Claude makes its own pixel-art drawing inspired by the film, in code and with no image model. A second Claude, which hasn't seen it being made, compares it with seven hand-approved examples and sends it back with notes until it measures up. Claude works in a locked container with no keys and no internet, because film text and stills come from strangers.
 
