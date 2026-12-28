@@ -8,7 +8,7 @@ order: 5
 org: "Personal"
 # TODO (Aryan): spark: what made you want your Home Screen to show the last film you watched?
 impact: "Logging a film is the only thing left to do: within a few hours its scene or character is moving on the Home Screen, at the right time of day, with nothing to pick or tap."
-stack: ["SwiftUI", "WidgetKit", "Python", "Claude Code", "GitHub Actions", "TMDB API"]
+stack: ["SwiftUI", "WidgetKit", "GitHub Actions"]
 # No links: the code is in a private repo.
 cover: ../../assets/covers/lobbyboy.jpg
 # The 30-second launch film (v4) from the PetBoxd project. Card: 1280x720, muted. Page and Watch: the original 1920x1080 with sound.
