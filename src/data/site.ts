@@ -8,7 +8,7 @@ export const site = {
   // Taken from the resume. Change or remove it here and it updates everywhere.
   email: 'itsaryan2006@gmail.com',
   resumePath: '/resume.pdf',
-  resumeUpdated: 'Nov 2026',
+  resumeUpdated: 'Dec 2026',
   hero: {
     statement: 'I build AI tools that take the manual work off people.',
     intro:
